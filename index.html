@@ -2,1252 +2,485 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Dompet Habib" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
-  <title>Dompet Uang Mati Habib ⚡</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keuangan & Hana Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --navy: #0f172a;
-      --navy-soft: #1e293b;
-      --blue: #2563eb;
-      --blue-soft: #eff6ff;
-      --teal: #0d9488;
-      --teal-soft: #f0fdfa;
-      --teal-dark: #0f766e;
-      --amber: #d97706;
-      --amber-soft: #fffbeb;
-      --red: #dc2626;
-      --red-soft: #fef2f2;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
-      --radius: 18px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body {
-      background: var(--bg);
-      color: var(--text);
-      padding: 14px 14px 44px;
-      max-width: 480px;
-      margin: 0 auto;
-      line-height: 1.45;
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
     }
-
-    .card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 13px;
-      box-shadow: var(--shadow);
-    }
-
-    /* Top Header */
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding: 2px 4px;
-    }
-    .brand-title {
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--navy);
-      letter-spacing: -0.3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .brand-badge {
-      background: var(--navy);
-      color: #38bdf8;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 99px;
-      letter-spacing: 0.4px;
-    }
-
-    /* NPC Assistant Card - Dark Navy & Cyan Theme */
-    .npc-card {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      border: 1.5px solid #334155;
-      color: #f8fafc;
-      display: flex;
-      gap: 13px;
-      align-items: flex-start;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-    .npc-card:active { transform: scale(0.985); }
-
-    .npc-avatar-wrap {
-      width: 78px;
-      height: 78px;
-      border-radius: 50%;
-      background: #1e293b;
-      border: 2.5px solid #38bdf8;
-      overflow: hidden;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-    .npc-avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.25s ease;
-    }
-    .npc-card:active .npc-avatar-wrap img {
-      transform: scale(1.06);
-    }
-    .npc-mood {
-      position: absolute;
-      bottom: -1px;
-      right: -1px;
-      background: #0f172a;
-      border: 1.5px solid #38bdf8;
-      border-radius: 50%;
-      font-size: 13px;
-      padding: 1px 3px;
-    }
-
-    .npc-body { flex: 1; min-width: 0; }
-    .npc-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 5px;
-    }
-    .npc-name {
-      font-size: 13px;
-      font-weight: 800;
-      color: #38bdf8;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .npc-tap-hint {
-      font-size: 10px;
-      color: #cbd5e1;
-      background: rgba(255,255,255,0.08);
-      padding: 2px 8px;
-      border-radius: 99px;
-      border: 1px solid rgba(255,255,255,0.14);
-    }
-    .npc-bubble {
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 13px;
-      padding: 9px 11px;
-      font-size: 12.5px;
-      color: #f1f5f9;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-    }
-    .npc-sub {
-      margin-top: 7px;
-      font-size: 11px;
-      color: #7dd3fc;
-      font-weight: 600;
-    }
-
-    /* AI Chat Command Box */
-    .ai-box {
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
-    }
-    .section-title {
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      color: var(--navy);
-    }
-    .ai-input-row {
-      display: flex;
-      gap: 7px;
-    }
-    .ai-input-row input {
-      flex: 1;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      outline: none;
-      background: #f8fafc;
-      color: var(--text);
-    }
-    .ai-input-row input:focus {
-      border-color: var(--blue);
-      background: #fff;
-    }
-    .btn-ai {
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 0 15px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn-ai:active { opacity: 0.85; }
-    .ai-chips {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-top: 9px;
-      scrollbar-width: none;
-    }
-    .ai-chips::-webkit-scrollbar { display: none; }
-    .chip {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border: 1px solid #bfdbfe;
-      border-radius: 99px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    /* Wallets */
-    .wallets {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 13px;
-    }
-    .wallet-card {
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: var(--shadow);
-    }
-    .wallet-mati {
-      background: linear-gradient(145deg, #0f766e 0%, #115e59 100%);
-      border: 1.5px solid #14b8a6;
-      color: #ffffff;
-    }
-    .wallet-ops {
-      background: linear-gradient(145deg, #1d4ed8 0%, #1e40af 100%);
-      border: 1.5px solid #3b82f6;
-      color: #ffffff;
-    }
-    .w-label {
-      font-size: 12px;
-      font-weight: 800;
-      opacity: 0.95;
-      margin-bottom: 4px;
-    }
-    .w-amount {
-      font-size: 19px;
-      font-weight: 900;
-      letter-spacing: -0.3px;
-    }
-    .w-note {
-      font-size: 10.5px;
-      margin-top: 4px;
-      opacity: 0.88;
-      line-height: 1.3;
-    }
-
-    /* Progress Bar */
-    .progress-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
-    .bar-bg {
-      height: 10px;
-      background: #e2e8f0;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #0d9488, #2563eb);
-      border-radius: 99px;
-      transition: width 0.3s ease;
-    }
-
-    /* Daily Limit & 2-Day Cycle */
-    .status-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-    .status-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-    }
-    .sb-title { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .sb-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
-    .sb-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-
-    .alert-banner {
-      display: none;
-      margin-top: 10px;
-      background: var(--red-soft);
-      border: 1.5px solid #fca5a5;
-      color: #b91c1c;
-      border-radius: 13px;
-      padding: 9px 11px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .alert-banner.show { display: block; }
-
-    .btn-sisa-trigger {
-      margin-top: 9px;
-      width: 100%;
-      background: var(--teal-soft);
-      color: var(--teal-dark);
-      border: 1px dashed #0d9488;
-      border-radius: 12px;
-      padding: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .inline-panel {
-      display: none;
-      margin-top: 10px;
-      padding: 11px;
-      background: #f8fafc;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-    .inline-panel.show { display: block; }
-
-    /* Quick Buttons */
-    .btn-gaji {
-      width: 100%;
-      background: linear-gradient(135deg, #0d9488 0%, #2563eb 100%);
-      color: #fff;
-      border: none;
-      border-radius: 15px;
-      padding: 13px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.25);
-      margin-bottom: 9px;
-    }
-    .btn-gaji span {
-      display: block;
-      font-size: 11px;
-      font-weight: 500;
-      opacity: 0.92;
-      margin-top: 2px;
-    }
-    .btn-gaji:active { transform: scale(0.985); }
-
-    .quick-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .q-btn {
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .q-btn:active { background: #e2e8f0; }
-    .q-btn strong { display: block; font-size: 12.5px; color: var(--navy); }
-    .q-btn small { font-size: 11px; color: var(--muted); font-weight: 600; }
-
-    /* Manual Form */
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    select, input[type="number"], input[type="text"] {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 13px;
-      background: #f8fafc;
-      color: var(--text);
-      outline: none;
-    }
-    .btn-submit {
-      width: 100%;
-      background: var(--navy);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* History */
-    .tx-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px dashed var(--border);
-      gap: 8px;
-    }
-    .tx-item:last-child { border-bottom: none; }
-    .tx-info strong { font-size: 12.5px; display: block; color: var(--navy); }
-    .tx-info small { font-size: 10.5px; color: var(--muted); }
-    .tx-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .tx-amt { font-size: 12.5px; font-weight: 800; }
-    .plus { color: var(--teal-dark); }
-    .minus { color: var(--red); }
-    .neutral { color: var(--muted); }
-    .btn-del {
-      background: #f1f5f9;
-      border: none;
-      color: var(--muted);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .footer-tools {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 7px;
-      margin-top: 10px;
-    }
-    .tool-btn {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--navy);
-      cursor: pointer;
-    }
-    .toast {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--navy);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-      z-index: 99;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
-    }
-    .toast.show { opacity: 1; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body>
+<body class="max-w-md mx-auto min-h-screen pb-10 px-3 pt-3 select-none">
 
-  <div class="top-bar">
-    <div class="brand-title">⚡ Dompet Uang Mati Habib</div>
-    <span class="brand-badge">PRO MODE</span>
-  </div>
-
-  <!-- Kartu NPC Asisten Hana -->
-  <div class="card npc-card" onclick="cycleNpcTip()">
-    <div class="npc-avatar-wrap" id="npcAvatarWrap">
-      <img id="npcImg" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCADIAMgDASIAAhEBAxEB/8QAHQABAAICAwEBAAAAAAAAAAAAAAIDAQUGBwgECf/EAEAQAAEDAwEFBQYDBQYHAAAAAAEAAgMEBREGBxIhMUETIlFhcQgUMlKBkRUjQhYzYoLRJCZTcsHxQ1VjkqGisf/EABoBAAIDAQEAAAAAAAAAAAAAAAACAQMEBQb/xAA1EQACAgEDAQQHBgcBAAAAAAAAAQIDEQQhMRIFMkFREyIzYXGRoRVCgYLB8AYUI1KxwtHx/9oADAMBAAIRAxEAPwDyuiIukZQiIgAiIgAiLICAMIpALOEYAhhZwp4TCnAZIYTCswsYRgMleEVmFjCMBkgikQsEKMAYREQAREQAREQAREQAREQAREQARZAUgEYAwApALICkAmwRkiAsgKYapAKcEZIbpTdVmCs7qnBGSrdTdVu6m6jAZKt1YIVu6VghRgMlJCwQrS1RIUYJyVEKJCtIUSFGBiCLJCwoAIiIAIiIAIiIALICwFMBCAAKYCAKbQmSIMAKYCyApAJkhWzACzhSAX0w0csgyRuDxd/RRKUYLLJhCVjxFHy4Wd1bJlDEPjc5x+yubTQDlE368VmlqX91GyOi/uZp8JhbrsYv8Jn/AGhRdTwO5xN+nBKtRMd6OBpsLBC2r6GI/CXNPrlfLLRys4gB48uf2V0L4y2exns0s47x3PjLVEhWlqiQr8GbJU5qgQriFBwStDJlJCiQrSFAhKSQRCigkIiIAIiyEAZaFNoWGhTaEyIMtCsAWAFMBMkK2AFbFG6R4Y0ZJUWhbakhEMeP1H4ilss9Giyip2y9xinpmQgHG8/xKvRWQU887sQxPkP8IWCUnJ5Z1oQUViKK0WyZZawjL+yi/wA7/wCikbVC3jLcqZrfL/dKP0s1aLafhtF/zWD7D+qfhUL/AN1cqZwHPP8AugMM1aLZPstYBmN0Mo5916+KopqinOJoXx+o4fdBGGfJUU8cwyRh3zBayaJ0Tyxw4/8A1blVVMImj3TzHwlX1XOLw+DLfp1NZjyaYhQcFc9pBIPMKshbWctMqcFW4K4hVuCVodFTgoqxwUClYyMIiKACk1RU2oQEmqxoUGq1qdCsk0KbQohWNCdCMvomb1QzPIcVtFp2yPjfljsEDGVs6Vzn07HOOSRklYL59U8eR1NJHph8S5h3XBxaHAHODyK+2oulVINyNwgi6MjGMfVYsFsqb3fKCz0YJqK6pjp4/IvcBn6Zz9F2D7Ruj9O6O1nT0um6ykNPNTDtaOOoD5aaVmA4ubkloeCHDPXeWdySkomrc6ye5zzl7nOPiTlYx5KcEfbTxw9rFEZHtYHyvDWNycZcTyAzxK9N6+2IaXk2Sx1+ioYqu70VO2f3ynqDI24taPzf1FuTxc3dxxAHVROxQaT8QSbPMKY8ljI3d7PDGc+S9P6F2G6fdsflqdV00NJfq2mkqG1s0xYLeHN/KB7wbwGC7PzEdEWWKC3BLJ5ia5zTlri0+IOFt9POvFxuMNtoWmrklOBFIeGBzJJ5ADqtTMx0Uz4nOjc5jixxjeHNJBwcEcCPMLn/ALPtnprztMoo6q6Q0UdMx05jdUCKSrPIQMyeJcTxx0BVsHFSTnx4lVzsVcvR97DxnjPhnG58kuzPVb5HPFLQMBOQ0VQwP/C4hcKSpoK2aiq4nQ1ELyyRjuYIXpq5UVst1bNR3DaGyiqYTiSGdtIx8ZxnBaWg8iF5lv8AUSz19dUvrXVcjpXu95IwZeJw7B5ZAHDpyXR19OmqjH0Ocvza/Q4fYus12pnP+Z6cJbYUlv8Aiaa4MxUEj9QyvkcFa+R8jgXu3jjCg4JKZdUF7jTqI9Nj95U4KtwVxVbk7KkUuUHK1wVbkrHRBERKSBzVjVAKbVKBljeasbzVbFa1OhGSCsaoNVn6SmbwsipdTwR5rb0oApowPlC063UX7pn+ULlcs7UFg7o9kGyQ3LafNc5sH8JoXTRNxzkkPZg/QF33C3W2vW2x+zWa8bP9PaadcblI8moqrdE0mCoD97fdO/LpXBxOcZHEtJHT5vZCs77tU6yh99no457ZFRumpnBs0faPd3mEggEBp444EhcitFVoj2eNbmyVFuqq+3w047W4CBklU6eXLmvcBjLQwNjAGMZJ4lxTaXRy1d0+n7qz+C/9K9TqVRGOfF4OjtmOqLNozV0N91FpmtvdLHFIxsUbW7sTyMF7g8Ydhpd3SRzyeS9hbFLxs/vmmZ7js8igpaKapMlVSRsMRgnIGQ6LJDMgA93uu5jPFeSdSasm1JtSvWoNMWqspLNUVLZXU8cZIgYd1nbO3RiMucN49MuxxXpLYTs8s9HNHtOt1TV0NXeqZ0NXbYAxlGXtcWveGYyN5zN8AEBpc7HA4WntPsuNekWphJ84afg8ZXx8SnSa6Vl7qkvDKOJ1uw5p2/U9TDR/3TlzdJQGYjje13Gm9C8tcB8pd4LtnbBcdD2vRz63aAIJbRHOx4gkDn9vMDljBGD+YeZ3TkcMngMrmS6r26bPLLfo267vNRWVf7N0r5Ke1PLDRzOOSC9uMnv7hdx7waG8sriaeM9VdCpcvZHQumqa5TfCPLW1LVWnNaaq/F9LaZq7JR9hHE5j2MayYt4Ne1rButJbgYBOd0HxXYOw/WmyKTT9NoHWem3UlZVVDnurrlC0xyzOO6C2QYfBjAaDyHzZK+naptj0jdNi7NEUlhqodQwPiY6YxMZFTyMcHPnY8cSXgHgAP3hzwHHjuybT517UR6I1fSVVPHc2/kVL4N2eFwjMkc8e+OoBaf0va4+RHpvsVTrsh1NShl48+nnfPlwcf7TcXB42lj68HIfbJsFPb9YWa8wANNwojDK05JLoCAHEnn3XtH8q6Hm4wvz8pXoX2sdODTultDW2Gvqq6mtzKihjlq3h07wBGW7xAAOGtxnnwHqvPh5H0XEo7iOvLk0ik5RUh8K3aWW7RzdXHZMrcoO5qxyg5a2YkVO5qtyteq3JGOisojkSjBqsaqwptUoGWMVrVUxWtToRk2qZ+FQapnkos7jJp9ojC3Q5BaZgJe0DmSFuiuYjsRPSXsSQyD9rKgsPZH3WMO6bw7UkfYgrtLanpSy6oqW12/Zp68UxpKmlr34jqoubQHjJikac4cB1wemOmfZJulLLT6k0kyrFPc60RVlM1xwJmRgtewHnkZBPkfIrt86dvMcjWOopHbvElhBBJ888lTVrLdHqXZW9+Pc15M6NPZWl7RocL54+j+OTQ7N9nF50xQXi12CgisVDeo2xV1RW3Jld3AHDMMbBxOHuHeIHEZXbtpoKO0WeitFuiMVHRQiGFpOTgdSepPMrWaTtlZbqeUVUgAkILYgchvn6n/RbxRru1LdXHowox5ws7vzeW2/mYKuy6dFa+ibn73+hQKlhrnUga4vbGJHO6AE4A9Tg/ZTqoKesoqmhrIRNS1ULoZ4ycb7HDBGeiyyKNkj5Gxta+TG+4Di7AwMqa50JyhJSi8NGmcYyXS1sdB6w2HU9XNCJbFBdo6dnZxVlDcG0M7owTuidjxuucPmaePkuzNOU0k2pYdS6muNqku1NSGjoKellDxTtPxOfIQN955cBgccc1t9W26suVvbFRyhrmuyY3HAf9fLmuIx6evHa7poZQPhbkjHqTldy7t7UXwaaipPZyS3eefHCz44SF7O/hrQ49JK1rHEW9l8+Tgntrwyu0xpqoawmJlfM1z+gLohgfXdP2XlwL0Z7WFyprfpOwaQnqhNdDVOuDomnIghDHMAPq5xx/ld4Lzmsum9mhb4qNjjF5XmaVwIcQeYJQclKcYmeD8xURyW3Td852q9mQcoOU3KDluZzkVvVblY9VuSMdFbkRyJWMYHNWNVam1SgZa3mrG81U1WNTIRlgU+irCmOSme8WEHiaLKcZnjH8QW4K1FMWtnY5xw0HJVlVVOly1uWs8Op9Vyzsp4R91uvdfZNQ0d7slY6mr6GQSQTNGd1wz0PAjBII5EEhe69i20+y7SNPtnpnspbvTsAr7e53fidy32/NGTyd05HiF+fy5fsd1lNoTaHbNQsLzTMf2NbG3/iU78B49RwcPNoVN1SsXvJhNxZ+iK1mpaO511olhs91dbK4EPhn7MSNyDnde0g5YeRxg+Czp6/WTUND79YbtRXSm/xaWZsgHrjkfI4WyXM3TNcZeKOCi4bVGt92Om9MyS4x72Lk9sWfHs93e+mVyTStHeaO14v11bca+WQySOjiEcUWeUcYAzujxOSeK2yIbHlPKxhILhm1raLYdnOnXXK6yCarlBFFQMcBLVPHQeDRw3ncgPEkA8lvl4tVjoHV96uVHbaVvOaqmbGz7nn6BeC9vuuDr3aTX3WCUutlN/ZLcOnYsJ7/wDO7LvqPBXUVdct+CiyfStjjuodS3PU+q6zUN+qjPW1jsyPAw1owA1rR0a0AADwCiCCMg5C0qvpql8PdPeZ4eHoumttjOmRqxipkH8Sq6K2rc187nsOWuwVUTwWjTL1zJq36hByg7mplVuW1mBEHKtym4qtyRjoiUWESkhSaorIQgLGqxpVTSptKZCsuaVNpVQKsZxKLHiDJrWZomiIuadUIilDFLPK2GCKSWV5w1kbC5zj4ADiUAcx2HVFRTbXdMGnqJoTJcomSdnIW77SeTscx5Fe7qa61EYAk3ZR58D915H2D7KNoo2jab1DU6RuVFa6KviqJ561gpwIxzIa8hzuY5Be2DRNeO/HEfHLcrHqaZzknFF1N9cE1I1gu9P2eSyTe+XH+q+Oou1Q8ERhsQ8uJW6faKV3OKMegIVMlipyDulzfR39Vnelu8i6Oq0/meDPaQqamp2zagbUVE0zYpoxGJJC4MHYsOGg8uJPLxXXi739ojZNtBqNpd81Ba9K3G5WmqlY+CekDZnENjY05Y0lw4g9Oi6Mqqeopah9PVU81PMw4fHNGWPafNpAIXRrTUEmZJSUpNorRETkBRcVJQer9O8TM+pWYEXHgoOKySq3FbWYERcoOUnFQKRjIwiIoJCIiAJNKm0qoKYKlEMuaVbFzK+cFXwcQSkufqMspX9RFqy0cEa1ziQ1pOAScDOAOZUkmkrUm5Mu1U8JJGMDwV1NU1FMXGmqJoC7G8YpCwnByOIVSLd0peBhcm/E5psxuM9RqI2yprJTNXxGOjqJZnuNPUtO/E8HPDvNAPivbWitpdrvlupJrgW0U80LC9+cxiXGJGE/pLXhzePDhzX56QSywTMmheY5Y3B7HA4LXA5B+69UbJY6jV0zfwwR7twhFeS+TuwvyGTt8eDwDgfOVtopovi1c8Y8f3+9zidpX6rSzU9Ms9WNud1/1b/lPQb9X6ZZeG2l15pRWOIAbvd3J5Df+HPllafV+0exWClqJ2StqxTRvlme0/lsDQTjP6icYAHUjiuHy7Hrg68gNu1N+HuO86TcPajqQGcjx65XC9rVsl07U01vvBjNC0PuFTIx/dfBAQQMc+9IYxg+BTw0PZ8u5Z1PHHG/78DHPtTtePtaelZ5W+3lzy+E+G+Nzo7atermypo7bPVytuR37jdJI5HNJqahxkLMg/C0EADkuB1NVVVIb7zUzz7pJHayOfgnGeZ8h9lbeK+oul1q7lVHM9VM6V/kXHOPpy+i+VZLWpSeFsd/TVyqrSk9+X8Xu/qYwPBHDgsoqZVxkmsGqNkotPJBVy9Fa5rm4y0gEZGRzHiPsfsqp/hB81zKvVsSZ0bvWreCpxVbiskqBK2tmBGHFRWSsJWSEREAEREAFkFYRAEwV9VP+7z5r4wVzLY/p1usNoun9MniyurWNnH/AEm5fJ/6NcPqq7t47FtGFLLOVah07ForY7aKisjZ+0GsH+8gOb36W3R4LWjPFpleWOJ6taG+K63XZHtKapZqra9d5qXcFBbSLZRNZ8IjhJaSPIv3z9l1utVMOiCRRZPrk2ERFaVhd3+ylqsWrVEdvnJLYpTPHxGTG8COZoz6tf8AyLpBbLS13lsWoKK6xZ/s8gL2j9TDwe36tJCetpSxLh7P4Mz6quU6/U7y3XxW6+fD9x+nODnHM5wvG/tYasFZeKylgfk1kopmd7lS07iOnR8zpD6AL0lbtUQy7K2XmCp3pBSCGOQEE9oQGsd9i13ovBW0G8i+arq6qN7nUsRFPS5OfymcAfrxd/MkoqdPW5c93/v0/wAlVl0dXKuMe7hTf+q+e/5Tj6IiDaEREAdkaC05HrvZtqC00sTDqHTjTdbfut/MqaV3Cog8Thwa9vgXEcnFdYTkGLI4jgQVz3YZqs6L2q2K+PIFMKgU9Xnl2EvceT6ZDv5VX7QmmotH7WtRWOFrY6b3j3mka0cBFKO0aB6ZLfosF0MWqS8TZTPNbizrslRJQlYVhSEREAEREAEREAEREAFz/YVqai0fqm6aiqJzFWUtirG2wAkb9XI1sbG8PJznfyrgC+q3gZe7qOCmMep4BvCPrJcTlzi9x4lxOST1JREWopCIiACIiAOe2/apqKh2e/sXTsgFIWuaZnEl44ODcdAQHEefDwXAuQwOSImlOUsZKqqK6suCxkIiJS0IiIAEAjB5HguWbZ9T0urRpG6e8umukOn46G6Akktlhlka0nPzM3Xdc7y4mvluAG6x3XOFXZHKyNF7nyIiKgsCIiACIiACIiACIiAC+u3/AAv9QiJ6+8RLg+pERaCoIiIAIiIAIiIAIiIAIiIAL5q/92z1REk+6THk+NERZy0IiIAIiIA//9k=" alt="Hana Asisten Habib" />
-      <span class="npc-mood" id="npcMood">⚡</span>
+  <!-- Header Hana -->
+  <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md mb-3">
+    <div class="flex items-start gap-2.5 mb-3">
+      <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-lg shrink-0">
+        👩‍💼
+      </div>
+      <div id="hanaBubble" class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5 text-xs leading-relaxed text-slate-200 flex-1">
+        Halo Habib! Total semua uangmu sekarang sudah tampil di atas, dan riwayat bisa kamu tap untuk buka/tutup ya.
+      </div>
     </div>
-    <div class="npc-body">
-      <div class="npc-header">
-        <span class="npc-name">Hana • Asisten Pribadi</span>
-        <span class="npc-tap-hint">Tap tips 💬</span>
-      </div>
-      <div class="npc-bubble" id="npcSpeech">
-        Halo Habib! Semangat ya, Uang Mati tabunganmu siap aku kunci rapat biar nggak kepakai! 🔒⚡
-      </div>
-      <div class="npc-sub" id="npcTargetInfo">Menghitung target...</div>
+
+    <div class="flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800 pt-2.5">
+      <span id="targetHeaderNote">🎯 8x gajian lagi ke 240rb • 16x ke 480rb</span>
+      <button onclick="terimaGajian()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 transition text-white font-semibold px-2.5 py-1 rounded-lg text-[11px] shadow">
+        + Gajian 2 Hari (50rb)
+      </button>
     </div>
   </div>
 
-  <!-- AI Chat / Perintah Otomatis -->
-  <div class="card ai-box">
-    <div class="section-title">
-      <span>💬 Cerita / Ngobrol ke Hana</span>
-      <button type="button" onclick="togglePanel('apiPanel')" style="background:none;border:none;font-size:11px;color:var(--blue);font-weight:700;cursor:pointer;" id="aiStatusBtn">⚙️ AI Key</button>
-    </div>
-    <div class="ai-input-row">
-      <input type="text" id="aiInput" placeholder="Sapa Hana, tanya sisa uang, atau catat jajan..." onkeydown="if(event.key==='Enter') handleAiCommand()" />
-      <button type="button" class="btn-ai" onclick="handleAiCommand()">Kirim</button>
-    </div>
-    <div class="ai-chips">
-      <button type="button" class="chip" onclick="quickSay('Halo Hana!')">👋 Halo Hana</button>
-      <button type="button" class="chip" onclick="quickSay('Sisa uangku berapa sekarang?')">💰 Cek sisa uang</button>
-      <button type="button" class="chip" onclick="quickSay('Hari ini potong rambut 20rb')">💇 Potong rambut 20rb</button>
-      <button type="button" class="chip" onclick="quickSay('Pagi ini sarapan lontong')">🥣 Sarapan lontong</button>
-      <button type="button" class="chip" onclick="quickSay('Baru terima gaji 2 hari')">💵 Terima gaji 50rb</button>
+  <!-- Section Chat / Ngobrol ke Hana -->
+  <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 mb-3">
+    <div class="flex items-center justify-between mb-2.5">
+      <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+        💬 Cerita / Ngobrol ke Hana
+      </span>
+      <span class="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> AI Aktif
+      </span>
     </div>
 
-    <div class="inline-panel" id="apiPanel">
-      <div style="font-size:11.5px;font-weight:700;margin-bottom:5px;">🔑 Gemini API Key (Opsional)</div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:7px;">Tanpa API Key pun Hana sudah bisa diajak ngobrol ringan, cek saldo, dan catat transaksi harian.</div>
-      <div style="display:flex;gap:6px;">
-        <input type="text" id="apiKeyInput" placeholder="Tempel AIzaSy... (opsional)" />
-        <button type="button" class="btn-ai" onclick="saveApiKey()">Simpan</button>
-      </div>
+    <form onsubmit="handleChatSubmit(event)" class="flex gap-2 mb-2.5">
+      <input
+        id="chatInput"
+        type="text"
+        placeholder="Cth: makan 10rb, potong rambut 20rb..."
+        class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-blue-500"
+      />
+      <button type="submit" class="bg-blue-600 hover:bg-blue-700 active:scale-95 transition text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-sm">
+        Kirim
+      </button>
+    </form>
+
+    <!-- Pin Chip Transaksi Rutin -->
+    <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <button onclick="quickCommand('cek sisa uang')" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-slate-200">
+        💰 Cek sisa
+      </button>
+      <button onclick="quickCommand('makan 10rb')" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-slate-200">
+        🍜 Makan 10rb
+      </button>
+      <button onclick="quickCommand('bensin 10rb')" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-slate-200">
+        ⛽ Bensin 10rb
+      </button>
+      <button onclick="quickCommand('kopi minum 5rb')" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-slate-200">
+        ☕ Minum 5rb
+      </button>
+      <button onclick="quickCommand('print berkas 5rb')" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium px-2.5 py-1.5 rounded-full border border-slate-200">
+        📄 Print 5rb
+      </button>
     </div>
   </div>
 
-  <!-- 2 Dompet -->
-  <div class="wallets">
-    <div class="wallet-card wallet-mati">
-      <div class="w-label">🔒 Uang Mati</div>
-      <div class="w-amount" id="balTransisi">Rp 30.000</div>
-      <div class="w-note">Tabungan tidak bisa dibelanjakan</div>
+  <!-- Kartu Total Semua Uang -->
+  <div class="bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800 text-white rounded-2xl p-3.5 shadow-sm mb-2.5 flex items-center justify-between border border-slate-700">
+    <div>
+      <div class="text-[11px] font-semibold text-slate-300">💎 Total Semua Uang Saya</div>
+      <div id="totalSemuaUangDisplay" class="text-2xl font-extrabold tracking-tight text-amber-400 mt-0.5">Rp 45.000</div>
     </div>
-    <div class="wallet-card wallet-ops">
-      <div class="w-label">👛 Operasional</div>
-      <div class="w-amount" id="balOps">Rp 35.000</div>
-      <div class="w-note">Pegangan harian</div>
+    <div class="text-right text-[10px] text-slate-400 leading-relaxed">
+      <div>Uang Mati +</div>
+      <div>Sisa Operasional</div>
     </div>
   </div>
 
-  <!-- Target & Pantauan Harian -->
-  <div class="card">
-    <div class="progress-labels">
-      <span>🎯 Target 2 Minggu: Rp 240rb</span>
-      <span>1 Bulan: Rp 480rb</span>
-    </div>
-    <div class="bar-bg">
-      <div class="bar-fill" id="targetBar" style="width: 12.5%"></div>
-    </div>
-
-    <div class="status-grid" style="margin-top:12px;">
-      <div class="status-box">
-        <div class="sb-title">📅 Keluar Hari Ini</div>
-        <div class="sb-val" id="todaySpent">Rp 0</div>
-        <div class="sb-sub" id="todayLimitNote">Batas aman: Rp 10.000/hari</div>
+  <!-- 2 Kartu Utama: Uang Mati & Operasional (Real-Time) -->
+  <div class="grid grid-cols-2 gap-2.5 mb-3">
+    <div class="bg-gradient-to-br from-emerald-700 to-teal-800 text-white rounded-2xl p-3.5 shadow-sm relative overflow-hidden">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-semibold text-emerald-100">🔒 Uang Mati</span>
+        <button onclick="bukaModalDarurat()" title="Mode Darurat" class="text-[10px] bg-black/25 hover:bg-black/40 px-1.5 py-0.5 rounded text-emerald-100">
+          Darurat
+        </button>
       </div>
-      <div class="status-box">
-        <div class="sb-title">⏳ Sisa Jatah 2 Hari</div>
-        <div class="sb-val" id="cycleLeft">Rp 20.000</div>
-        <div class="sb-sub" id="totalSavedNote">Sisa tercatat: Rp 0</div>
+      <div id="uangMatiDisplay" class="text-xl font-extrabold tracking-tight my-0.5">Rp 25.000</div>
+      <div class="text-[10px] text-emerald-200 leading-tight">Tabungan terkunci aman</div>
+    </div>
+
+    <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-3.5 shadow-sm">
+      <div class="text-xs font-semibold text-blue-100 mb-1">👛 Sisa Operasional</div>
+      <div id="operasionalSisaDisplay" class="text-xl font-extrabold tracking-tight my-0.5">Rp 20.000</div>
+      <div id="operasionalPlafonDisplay" class="text-[10px] text-blue-200 leading-tight">Jatah awal: Rp 20.000</div>
+    </div>
+  </div>
+
+  <!-- Progress Target & Ringkasan Harian -->
+  <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 mb-3">
+    <div class="flex justify-between items-center text-[11px] font-bold mb-1.5">
+      <span class="text-slate-700">🎯 Target 2 Minggu: Rp 240rb</span>
+      <span class="text-slate-400">1 Bulan: Rp 480rb</span>
+    </div>
+    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mb-3">
+      <div id="progressBar" class="bg-blue-600 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5 mb-3">
+      <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+        <div class="text-[11px] font-semibold text-slate-600 mb-1">📅 Keluar Siklus Ini</div>
+        <div id="keluarDisplay" class="text-base font-extrabold text-rose-600">Rp 0</div>
+        <div class="text-[10px] text-slate-500 mt-0.5">Batas ideal: Rp 10rb/hari</div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+        <div class="text-[11px] font-semibold text-slate-600 mb-1">⏳ Siklus Gajian</div>
+        <div id="countdownDisplay" class="text-base font-extrabold text-slate-800">Besok (Hari 2)</div>
+        <div class="flex items-center justify-between mt-0.5">
+          <span class="text-[10px] text-slate-500" id="hariKeText">Hari ke-1 dari 2</span>
+          <button onclick="gantiHariSiklus()" class="text-[10px] text-blue-600 font-semibold underline">Ubah</button>
+        </div>
       </div>
     </div>
 
-    <div class="alert-banner" id="limitAlert">
-      🚨 Peringatan Hana: Pengeluaran operasional hari ini sudah melewati Rp 10.000! Tahan jajan dulu ya Habib ⚠️
-    </div>
+    <!-- Peringatan Kontekstual Hana -->
+    <div id="warningBox" class="hidden rounded-xl p-2.5 text-[11px] leading-relaxed mb-2.5 border"></div>
 
-    <button type="button" class="btn-sisa-trigger" onclick="togglePanel('sisaPanel')">
-      ⚡ Jatah 20rb (2 Hari) Tidak Habis? Catat Sisa di Sini
+    <!-- Tombol Simpan Sisa ke Uang Mati -->
+    <button onclick="simpanSisaKeUangMati()" class="w-full border border-dashed border-emerald-500 bg-emerald-50/70 hover:bg-emerald-100/80 active:scale-[0.99] transition text-emerald-800 font-semibold text-xs py-2.5 px-3 rounded-xl">
+      ⚡ Jatah 20rb Tidak Habis? Kunci Sisa ke Uang Mati
     </button>
+  </div>
 
-    <div class="inline-panel" id="sisaPanel">
-      <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Simpan sisa jatah 2 hari (<span id="sisaPreview">Rp 20.000</span>):</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-        <button type="button" class="btn-ai" style="background:var(--teal-dark);padding:9px;font-size:11.5px;" onclick="claimSisa(true)">🔒 Kunci ke Uang Mati</button>
-        <button type="button" class="btn-ai" style="background:var(--amber);padding:9px;font-size:11.5px;" onclick="claimSisa(false)">📝 Catat Hemat Saja</button>
+  <!-- Riwayat Transaksi (Tap Buka / Tutup) -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 mb-3 overflow-hidden">
+    <div onclick="toggleHistory()" class="p-3.5 flex items-center justify-between cursor-pointer active:bg-slate-50 transition">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-bold text-slate-700">🧾 Riwayat Transaksi</span>
+        <span id="historyCountBadge" class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="undoBtn" onclick="event.stopPropagation(); undoLastTransaction()" class="hidden text-[11px] font-semibold text-amber-700 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded-lg">
+          ↩️ Batal
+        </button>
+        <span id="historyArrow" class="text-xs text-slate-400 font-bold transition-transform duration-200">▼</span>
+      </div>
+    </div>
+
+    <div id="historyBody" class="hidden px-3.5 pb-3.5 border-t border-slate-100 pt-2.5">
+      <div id="historyList" class="space-y-1.5 text-xs">
+        <div class="text-[11px] text-slate-400 text-center py-2">Belum ada transaksi tercatat.</div>
       </div>
     </div>
   </div>
 
-  <!-- Tombol Cepat 1-Tap -->
-  <div class="card">
-    <div class="section-title">⚡ Tombol Cepat 1-Tap</div>
-    <button type="button" class="btn-gaji" onclick="addPayday()">
-      💵 Terima Gaji 2 Hari (+Rp 50.000)
-      <span>Otomatis: +Rp 30.000 Uang Mati & +Rp 20.000 Operasional</span>
-    </button>
-    <div class="quick-grid">
-      <button type="button" class="q-btn" onclick="addTx('in','transisi',30000,'Tambah Uang Mati','🔒')">
-        <strong>🔒 +Uang Mati</strong>
-        <small>+Rp 30.000</small>
-      </button>
-      <button type="button" class="q-btn" onclick="addTx('out','ops',7000,'Sarapan Lontong Sayur','🥣')">
-        <strong>🥣 Sarapan Lontong</strong>
-        <small>-Rp 7.000</small>
-      </button>
-      <button type="button" class="q-btn" onclick="addTx('skip','ops',0,'Skip Sarapan (Hemat Rp 7.000)','⚡')">
-        <strong>⚡ Skip Sarapan</strong>
-        <small>Hemat Rp 7.000</small>
-      </button>
-      <button type="button" class="q-btn" onclick="addTx('out','ops',5000,'Beli Sabun (Tahan >1 mgg)','🧼')">
-        <strong>🧼 Beli Sabun</strong>
-        <small>-Rp 5.000</small>
-      </button>
+  <!-- Backup & Restore Data -->
+  <div class="flex items-center justify-between px-1 text-[11px] text-slate-500">
+    <span>💾 Data tersimpan di HP</span>
+    <div class="flex gap-2">
+      <button onclick="exportData()" class="underline hover:text-slate-800 font-medium">Backup JSON</button>
+      <span>•</span>
+      <button onclick="importData()" class="underline hover:text-slate-800 font-medium">Restore</button>
     </div>
   </div>
 
-  <!-- Input Manual -->
-  <div class="card">
-    <div class="section-title">✍️ Catat Nominal Bebas</div>
-    <div class="form-row">
-      <select id="mType">
-        <option value="out">Pengeluaran (-)</option>
-        <option value="in">Pemasukan (+)</option>
-      </select>
-      <select id="mWallet">
-        <option value="ops">👛 Operasional</option>
-        <option value="transisi">🔒 Uang Mati (Tabungan)</option>
-      </select>
-    </div>
-    <div class="form-row">
-      <input type="number" id="mAmount" placeholder="Nominal (cth: 20000)" />
-      <input type="text" id="mNote" placeholder="Catatan (cth: Potong rambut)" />
-    </div>
-    <button type="button" class="btn-submit" onclick="submitManual()">Simpan Catatan</button>
-  </div>
-
-  <!-- Riwayat & Pengaturan -->
-  <div class="card">
-    <div class="section-title">
-      <span>📜 Riwayat Transaksi</span>
-      <span style="font-size:11px;color:var(--muted);" id="txCountLabel">0 catatan</span>
-    </div>
-    <div id="txList"></div>
-    <button type="button" id="btnShowAll" style="display:none;width:100%;margin-top:8px;padding:7px;border:1px solid var(--border);background:#fff;border-radius:10px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;" onclick="toggleShowAll()">Lihat Semua Riwayat</button>
-
-    <div class="footer-tools">
-      <button type="button" class="tool-btn" onclick="togglePanel('syncPanel')">⚖️ Cocokkan</button>
-      <button type="button" class="tool-btn" onclick="copyReport()">📋 Salin Laporan</button>
-      <button type="button" class="tool-btn" style="color:var(--red);" onclick="togglePanel('resetPanel')">🔄 Reset</button>
-    </div>
-
-    <!-- Panel Cocokkan Saldo Fisik -->
-    <div class="inline-panel" id="syncPanel">
-      <div style="font-size:12px;font-weight:700;margin-bottom:6px;">⚖️ Samakan dengan Uang Tunai Asli</div>
-      <div class="form-row">
-        <input type="number" id="syncTransisi" placeholder="Tunai Uang Mati" />
-        <input type="number" id="syncOps" placeholder="Tunai Operasional" />
-      </div>
-      <button type="button" class="btn-ai" style="width:100%;background:var(--teal-dark);padding:8px;" onclick="syncBalances()">Terapkan Saldo Asli</button>
-    </div>
-
-    <!-- Panel Reset Konfirmasi -->
-    <div class="inline-panel" id="resetPanel">
-      <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:7px;">Kembalikan ke modal awal (Uang Mati Rp 30rb & Operasional Rp 35rb)?</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-        <button type="button" class="btn-ai" style="background:var(--red);padding:8px;" onclick="resetData()">Ya, Reset</button>
-        <button type="button" class="tool-btn" onclick="togglePanel('resetPanel')">Batal</button>
+  <!-- Modal Tarik Darurat -->
+  <div id="daruratModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-xl">
+      <h3 class="text-sm font-bold text-slate-800 mb-1">🚨 Tarik Uang Mati (Mode Darurat)</h3>
+      <p class="text-xs text-slate-600 mb-3">
+        Uang Mati dikunci untuk target Rp 240rb. Hanya buka jika benar-benar darurat (ongkos interview/berkas).
+      </p>
+      <label class="block text-[11px] font-semibold text-slate-700 mb-1">Ketik kalimat: <span class="text-rose-600 font-bold">DARURAT INTERVIEW</span></label>
+      <input id="daruratConfirmInput" type="text" placeholder="Ketik persis di sini..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs mb-2.5" />
+      <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nominal yang ditarik (Rp)</label>
+      <input id="daruratNominalInput" type="number" placeholder="Contoh: 10000" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs mb-3" />
+      <div class="flex justify-end gap-2">
+        <button onclick="tutupModalDarurat()" class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Batal</button>
+        <button onclick="prosesTarikDarurat()" class="px-3 py-1.5 text-xs font-semibold text-white bg-rose-600 rounded-xl">Pindahkan ke Operasional</button>
       </div>
     </div>
   </div>
-
-  <div class="toast" id="toast">Tersimpan!</div>
 
   <script>
-    const STORAGE_KEY = "dompet_transisi_habib_v11";
-    let showAllTx = false;
-    let tipIndex = 0;
+    const STORAGE_KEY = 'hana_finance_v2';
+    let isHistoryOpen = false;
 
-    // 4 Ekspresi Anime Hana
-    const HANA_EXPRESSIONS = {
-      normal: "data:image/jpeg;base64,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",
-      happy: "data:image/jpeg;base64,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",
-      alert: "data:image/jpeg;base64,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",
-      think: "data:image/jpeg;base64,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"
+    const defaultState = {
+      uangMati: 25000,
+      plafonOperasional: 20000,
+      hariKe: 1,
+      transactions: []
     };
 
-    function getTodayStr() {
-      const d = new Date();
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    }
-
-    function getTimeStr() {
-      const d = new Date();
-      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-    }
-
-    function defaultState() {
-      return {
-        transisi: 30000,
-        ops: 35000,
-        cycleSpent: 0,
-        totalSisaSaved: 0,
-        apiKey: "",
-        txs: [
-          {
-            id: Date.now(),
-            date: getTodayStr(),
-            time: getTimeStr(),
-            type: "in",
-            wallet: "transisi",
-            amount: 30000,
-            note: "Modal awal dikunci (Uang Mati)",
-            icon: "🔒"
-          },
-          {
-            id: Date.now() + 1,
-            date: getTodayStr(),
-            time: getTimeStr(),
-            type: "in",
-            wallet: "ops",
-            amount: 35000,
-            note: "Modal awal operasional",
-            icon: "👛"
-          }
-        ]
-      };
-    }
-
-    function loadState() {
-      const keys = [STORAGE_KEY, "dompet_transisi_habib_v10", "dompet_transisi_habib_v9", "dompet_transisi_habib_v8", "dompet_transisi_habib_v7", "dompet_transisi_habib_v6", "dompet_transisi_habib_v5"];
-      for (const k of keys) {
-        const raw = localStorage.getItem(k);
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw);
-            return { ...defaultState(), ...parsed };
-          } catch (e) {}
-        }
-      }
-      return defaultState();
-    }
-
-    let state = loadState();
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState;
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       render();
     }
 
-    function rp(n) {
-      return "Rp " + Number(n || 0).toLocaleString("id-ID");
+    function formatRp(num) {
+      return 'Rp ' + Number(num).toLocaleString('id-ID');
     }
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2300);
-    }
-
-    function togglePanel(id) {
-      const el = document.getElementById(id);
-      el.classList.toggle("show");
-      if (id === "syncPanel" && el.classList.contains("show")) {
-        document.getElementById("syncTransisi").value = state.transisi;
-        document.getElementById("syncOps").value = state.ops;
-      }
-      if (id === "apiPanel" && el.classList.contains("show")) {
-        document.getElementById("apiKeyInput").value = state.apiKey || "";
-      }
-    }
-
-    function saveApiKey() {
-      state.apiKey = document.getElementById("apiKeyInput").value.trim();
-      saveState();
-      togglePanel("apiPanel");
-      showToast(state.apiKey ? "API Key Gemini disimpan ⚡" : "Mode pintar lokal aktif");
-    }
-
-    function getTodayOpsSpent() {
-      const today = getTodayStr();
-      return state.txs
-        .filter(t => t.date === today && t.type === "out" && t.wallet === "ops")
-        .reduce((sum, t) => sum + t.amount, 0);
-    }
-
-    function setNpcMessage(msg, mood = "⚡", expr = "normal") {
-      document.getElementById("npcSpeech").textContent = msg;
-      document.getElementById("npcMood").textContent = mood;
-      const imgEl = document.getElementById("npcImg");
-      const wrapEl = document.getElementById("npcAvatarWrap");
-      if (HANA_EXPRESSIONS[expr]) {
-        imgEl.src = HANA_EXPRESSIONS[expr];
-      }
-      if (expr === "alert") {
-        wrapEl.style.borderColor = "#f87171";
-        wrapEl.style.boxShadow = "0 4px 14px rgba(248, 113, 113, 0.35)";
-      } else if (expr === "happy") {
-        wrapEl.style.borderColor = "#34d399";
-        wrapEl.style.boxShadow = "0 4px 14px rgba(52, 211, 153, 0.35)";
-      } else if (expr === "think") {
-        wrapEl.style.borderColor = "#fbbf24";
-        wrapEl.style.boxShadow = "0 4px 14px rgba(251, 191, 36, 0.3)";
+    function toggleHistory() {
+      isHistoryOpen = !isHistoryOpen;
+      const body = document.getElementById('historyBody');
+      const arrow = document.getElementById('historyArrow');
+      if (isHistoryOpen) {
+        body.classList.remove('hidden');
+        arrow.style.transform = 'rotate(180deg)';
       } else {
-        wrapEl.style.borderColor = "#38bdf8";
-        wrapEl.style.boxShadow = "0 4px 14px rgba(56, 189, 248, 0.3)";
+        body.classList.add('hidden');
+        arrow.style.transform = 'rotate(0deg)';
       }
     }
 
-    function addPayday() {
-      const d = getTodayStr();
-      const tm = getTimeStr();
-      state.transisi += 30000;
-      state.ops += 20000;
-      state.cycleSpent = 0;
-      state.txs.unshift(
-        { id: Date.now() + 1, date: d, time: tm, type: "in", wallet: "ops", amount: 20000, note: "Gaji 2 hari (Jatah Operasional)", icon: "👛" },
-        { id: Date.now(), date: d, time: tm, type: "in", wallet: "transisi", amount: 30000, note: "Gaji 2 hari (Dikunci Uang Mati)", icon: "🔒" }
-      );
-      saveState();
-      setNpcMessage("Yeay gajian! Rp 30.000 sudah aku kunci aman jadi Uang Mati (nggak bisa dibelanjakan), Rp 20.000 masuk Operasional ya Habib! 🔥", "🥳", "happy");
-      showToast("+Rp 30rb Uang Mati & +Rp 20rb Ops!");
+    function detectCategory(text) {
+      const wajibKeywords = ['rambut', 'cukur', 'print', 'berkas', 'fotokopi', 'map', 'bensin', 'ongkos', 'kuota', 'pulsa', 'sabun', 'sampo', 'obat', 'lamaran', 'interview'];
+      const lower = text.toLowerCase();
+      const isWajib = wajibKeywords.some(k => lower.includes(k));
+      return isWajib ? 'Wajib/Rapi' : 'Jajan';
     }
 
-    function addTx(type, wallet, amount, note, icon = "💸") {
-      amount = Math.max(0, Math.round(Number(amount) || 0));
-      if (type !== "skip" && amount <= 0) {
-        showToast("Masukkan nominal yang benar ya");
-        return;
-      }
-
-      if (type === "in") {
-        state[wallet] += amount;
-      } else if (type === "out") {
-        state[wallet] = Math.max(0, state[wallet] - amount);
-        if (wallet === "ops") state.cycleSpent += amount;
-      }
-
-      state.txs.unshift({
-        id: Date.now() + Math.floor(Math.random() * 100),
-        date: getTodayStr(),
-        time: getTimeStr(),
-        type,
-        wallet,
-        amount,
-        note: note || (type === "in" ? "Pemasukan" : "Pengeluaran"),
-        icon
-      });
-
-      saveState();
-
-      if (type === "skip") {
-        setNpcMessage("Keren banget Habib! Skip sarapan pagi ini bikin kamu hemat Rp 7.000! ⚡", "😎", "happy");
-      } else if (wallet === "transisi" && type === "in") {
-        setNpcMessage(`Siap! ${rp(amount)} sudah terkunci rapat sebagai Uang Mati yang tidak bisa dibelanjakan 🔒💪`, "⚡", "happy");
-      } else if (wallet === "transisi" && type === "out") {
-        setNpcMessage(`Waduh, Uang Mati kepakai ${rp(amount)} untuk ${note}. Jangan sering-sering dibobol ya Habib! 🥺`, "⚠️", "alert");
-      } else if (wallet === "ops" && type === "out") {
-        const todaySpent = getTodayOpsSpent();
-        if (todaySpent > 10000) {
-          setNpcMessage(`Catat ${note} (${rp(amount)}). Eits, pengeluaran hari ini jadi ${rp(todaySpent)} (lewat Rp 10rb), rem jajan dulu ya! ⚠️`, "🚨", "alert");
-        } else {
-          setNpcMessage(`Sudah aku catat ${note} sebesar ${rp(amount)}. Sisa jajan aman hari ini ${rp(10000 - todaySpent)} ya! 👍`, "😊", "normal");
-        }
-      }
-      showToast("Tercatat: " + note);
+    function parseNominal(text) {
+      const match = text.toLowerCase().match(/(\d+(?:[.,]\d+)?)\s*(k|rb|ribu)?/);
+      if (!match) return 0;
+      let val = parseFloat(match[1].replace(/\./g, '').replace(',', '.'));
+      if (match[2]) val *= 1000;
+      return Math.round(val);
     }
 
-    function submitManual() {
-      const type = document.getElementById("mType").value;
-      const wallet = document.getElementById("mWallet").value;
-      const amount = Number(document.getElementById("mAmount").value);
-      const note = document.getElementById("mNote").value.trim();
-      if (!amount || amount <= 0) {
-        showToast("Isi nominalnya dulu ya Habib");
-        return;
-      }
-      addTx(type, wallet, amount, note || (type === "in" ? "Pemasukan tambahan" : "Pengeluaran"), type === "in" ? "💰" : "🧾");
-      document.getElementById("mAmount").value = "";
-      document.getElementById("mNote").value = "";
+    function quickCommand(cmd) {
+      document.getElementById('chatInput').value = cmd;
+      handleChatSubmit(new Event('submit'));
     }
 
-    function deleteTx(id) {
-      const idx = state.txs.findIndex(t => t.id === id);
-      if (idx === -1) return;
-      const tx = state.txs[idx];
-      if (tx.type === "in") {
-        state[tx.wallet] = Math.max(0, state[tx.wallet] - tx.amount);
-      } else if (tx.type === "out") {
-        state[tx.wallet] += tx.amount;
-        if (tx.wallet === "ops") state.cycleSpent = Math.max(0, state.cycleSpent - tx.amount);
-      }
-      state.txs.splice(idx, 1);
-      saveState();
-      showToast("Catatan dihapus");
-    }
-
-    function claimSisa(moveToTransisi) {
-      const sisa = Math.max(0, 20000 - state.cycleSpent);
-      if (sisa <= 0) {
-        showToast("Jatah Rp 20.000 siklus ini sudah terpakai habis");
-        return;
-      }
-      state.totalSisaSaved += sisa;
-      if (moveToTransisi) {
-        state.ops = Math.max(0, state.ops - sisa);
-        state.transisi += sisa;
-        state.txs.unshift({
-          id: Date.now(),
-          date: getTodayStr(),
-          time: getTimeStr(),
-          type: "in",
-          wallet: "transisi",
-          amount: sisa,
-          note: "Pindah sisa jatah 2 hari ke Uang Mati",
-          icon: "🌟"
-        });
-        setNpcMessage(`Mantap banget! Sisa jatah ${rp(sisa)} langsung aku kunci masuk ke Uang Mati! 🔥`, "🥳", "happy");
-      } else {
-        state.txs.unshift({
-          id: Date.now(),
-          date: getTodayStr(),
-          time: getTimeStr(),
-          type: "skip",
-          wallet: "ops",
-          amount: sisa,
-          note: `Sisa jatah 2 hari tidak habis (${rp(sisa)})`,
-          icon: "📝"
-        });
-        setNpcMessage(`Oke! Sisa jatah ${rp(sisa)} sudah aku catat di riwayat hematmu ⚡`, "😊", "normal");
-      }
-      state.cycleSpent = 0;
-      togglePanel("sisaPanel");
-      saveState();
-    }
-
-    function syncBalances() {
-      const newT = Number(document.getElementById("syncTransisi").value);
-      const newO = Number(document.getElementById("syncOps").value);
-      if (isNaN(newT) || isNaN(newO) || newT < 0 || newO < 0) {
-        showToast("Nominal saldo tidak valid");
-        return;
-      }
-      state.transisi = Math.round(newT);
-      state.ops = Math.round(newO);
-      state.txs.unshift({
-        id: Date.now(),
-        date: getTodayStr(),
-        time: getTimeStr(),
-        type: "skip",
-        wallet: "ops",
-        amount: 0,
-        note: `Cocokkan tunai (Uang Mati ${rp(state.transisi)}, Ops ${rp(state.ops)})`,
-        icon: "⚖️"
-      });
-      togglePanel("syncPanel");
-      saveState();
-      setNpcMessage("Sip! Saldo di aplikasi sudah aku samakan dengan uang tunai di kantongmu ya Habib 👌", "⚡", "normal");
-    }
-
-    function resetData() {
-      const keepKey = state.apiKey;
-      state = defaultState();
-      state.apiKey = keepKey;
-      togglePanel("resetPanel");
-      saveState();
-      setNpcMessage("Data sudah di-reset ke modal awal Rp 65.000 (Rp 30rb Uang Mati & Rp 35rb Operasional) 🔄", "⚡", "normal");
-      showToast("Reset selesai");
-    }
-
-    function copyReport() {
-      const todaySpent = getTodayOpsSpent();
-      const text = [
-        `📊 Laporan Keuangan Habib (${getTodayStr()})`,
-        `🔒 Uang Mati (Tabungan): ${rp(state.transisi)}`,
-        `👛 Operasional: ${rp(state.ops)}`,
-        `📅 Keluar Hari Ini: ${rp(todaySpent)} / Rp 10.000`,
-        `🌟 Total Sisa Jatah Tercatat: ${rp(state.totalSisaSaved)}`
-      ].join("\n");
-      navigator.clipboard?.writeText(text);
-      showToast("Laporan disalin ke clipboard 📋");
-    }
-
-    function toggleShowAll() {
-      showAllTx = !showAllTx;
-      render();
-    }
-
-    function cycleNpcTip() {
-      const todaySpent = getTodayOpsSpent();
-      const sisaHariIni = Math.max(0, 10000 - todaySpent);
-      const tips = [
-        { msg: `Jatah jajan aman hari ini masih sisa ${rp(sisaHariIni)} dari batas Rp 10.000 ya Habib ⚡`, mood: "💬", expr: "normal" },
-        { msg: `Ingat aturan kita: Uang Mati itu tabungan yang tidak bisa dibelanjakan! Tiap gajian Rp 50rb langsung kunci Rp 30rb 🔒💪`, mood: "🔒", expr: "happy" },
-        { msg: `Kalau pagi ada sisa nasi malam, Rp 7.000 sarapan bisa hemat buat cadangan! 🍚`, mood: "🤔", expr: "think" },
-        { msg: `Hati-hati jangan sampai khilaf jajan lewat Rp 10.000 sehari ya, nanti aku ngambek lho! 😤⚠️`, mood: "⚠️", expr: "alert" }
-      ];
-      tipIndex = (tipIndex + 1) % tips.length;
-      setNpcMessage(tips[tipIndex].msg, tips[tipIndex].mood, tips[tipIndex].expr);
-    }
-
-    function quickSay(text) {
-      document.getElementById("aiInput").value = text;
-      handleAiCommand();
-    }
-
-    function parseIndonesianAmount(text) {
-      const clean = text.toLowerCase().replace(/\./g, "").replace(/,/g, "");
-      const mRb = clean.match(/(\d+)\s*(rb|ribu|k)\b/);
-      if (mRb) return parseInt(mRb[1], 10) * 1000;
-      const mNum = clean.match(/\b(\d{4,7})\b/);
-      if (mNum) return parseInt(mNum[1], 10);
-      const mSmall = clean.match(/\b(\d{1,3})\b/);
-      if (mSmall && parseInt(mSmall[1], 10) >= 1 && parseInt(mSmall[1], 10) <= 500) {
-        return parseInt(mSmall[1], 10) * 1000;
-      }
-      return 0;
-    }
-
-    async function callGeminiWithFallback(rawText, apiKey) {
-      const models = ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"];
-      const todaySpent = getTodayOpsSpent();
-      const sisaHariIni = Math.max(0, 10000 - todaySpent);
-      const sisa2Hari = Math.max(0, 20000 - state.cycleSpent);
-
-      const promptText = `Kamu adalah Hana, asisten keuangan pribadi bergaya anime yang imut, ramah, dan suportif untuk Habib.
-Data keuangan Habib saat ini:
-- Uang Mati (Tabungan yang tidak bisa dibelanjakan): Rp ${state.transisi.toLocaleString("id-ID")} (target 2 minggu Rp 240.000, target 1 bulan Rp 480.000)
-- Saldo Operasional: Rp ${state.ops.toLocaleString("id-ID")}
-- Keluar hari ini: Rp ${todaySpent.toLocaleString("id-ID")} (sisa batas aman harian Rp ${sisaHariIni.toLocaleString("id-ID")} dari Rp 10.000/hari)
-- Sisa jatah siklus 2 hari: Rp ${sisa2Hari.toLocaleString("id-ID")}
-
-Tugasmu: Analisis pesan Habib dan balas HANYA dengan JSON murni (tanpa markdown/backtick).
-Aturan transaksi:
-1. Jika pesan berupa sapaan ("halo", "hai", "pagi", "apa kabar"), pertanyaan tentang saldo/target/keuangan, curhat, atau obrolan biasa TANPA transaksi baru -> set "action":"chat", isi "reply" dengan balasan ramah dan akurat sesuai data di atas (maksimal 2-3 kalimat), pilih "mood" emoji dan "expr" salah satu dari: "normal", "happy", "alert", "think".
-2. Jika menerima gaji 2 hari (50rb) -> set "action":"payday".
-3. Jika tidak sarapan / skip sarapan -> set "action":"skip", "note":"Skip sarapan (Hemat Rp 7.000)".
-4. Jika ada pemasukan/pengeluaran baru -> set "action":"tx", "type":"in" atau "out", "wallet":"ops" (default jajan/kebutuhan) atau "transisi" (Uang Mati / tabungan terkunci), "amount":angka rupiah (contoh: empat ribu -> 4000, sarapan lontong default 7000, sabun default 5000, potong rambut default 20000 jika tidak disebut), "note":"ringkasan singkat".
-
-Format JSON wajib:
-{"action":"chat|payday|tx|skip","type":"in|out","wallet":"ops|transisi","amount":0,"note":"","reply":"","mood":"😊","expr":"normal"}
-
-Pesan Habib: "${rawText}"`;
-
-      for (const model of models) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: promptText }] }]
-            })
-          });
-          if (!res.ok) continue;
-          const data = await res.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const jsonMatch = txt.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            return JSON.parse(jsonMatch[0]);
-          }
-        } catch (e) {}
-      }
-      return null;
-    }
-
-    function handleLocalChat(lower) {
-      const todaySpent = getTodayOpsSpent();
-      const sisaHariIni = Math.max(0, 10000 - todaySpent);
-      const sisa2Hari = Math.max(0, 20000 - state.cycleSpent);
-
-      if (/^(halo|hai|hi|hello|assalamualaikum|p|pagi|siang|sore|malam|hana|oy|oi)\b/.test(lower) && !/\d/.test(lower)) {
-        const hr = new Date().getHours();
-        const waktu = hr < 11 ? "pagi" : hr < 15 ? "siang" : hr < 19 ? "sore" : "malam";
-        setNpcMessage(`Halo juga Habib! Selamat ${waktu} ⚡ Ada transaksi yang mau dicatat atau mau cek Uang Mati & sisa jajan hari ini?`, "😊", "happy");
-        return true;
-      }
-
-      if (lower.includes("apa kabar") || lower.includes("gimana kabar") || lower.includes("lagi apa")) {
-        setNpcMessage("Aku baik dan selalu siap jagain Uang Mati tabunganmu Habib! Gimana hari ini, lancar? 💪🔥", "😎", "happy");
-        return true;
-      }
-      if (lower.includes("makasih") || lower.includes("terima kasih") || lower.includes("thanks")) {
-        setNpcMessage("Sama-sama Habib! Semangat terus ya nabungnya, jangan sampai Uang Matinya bocor 👍⚡", "😊", "happy");
-        return true;
-      }
-
-      if (lower.includes("sisa") || lower.includes("saldo") || lower.includes("uangku") || lower.includes("duitku") || lower.includes("berapa") || lower.includes("target") || lower.includes("uang mati")) {
-        setNpcMessage(
-          `Uang Matimu terkunci ${rp(state.transisi)}, Operasional ${rp(state.ops)}. Sisa jajan aman hari ini ${rp(sisaHariIni)} (sisa siklus 2 hari: ${rp(sisa2Hari)}) ya Habib! 💰⚡`,
-          "🤓",
-          "think"
-        );
-        return true;
-      }
-
-      return false;
-    }
-
-    async function handleAiCommand() {
-      const inputEl = document.getElementById("aiInput");
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('chatInput');
       const raw = inputEl.value.trim();
       if (!raw) return;
-      inputEl.value = "";
+      inputEl.value = '';
+
       const lower = raw.toLowerCase();
 
-      if (state.apiKey) {
-        setNpcMessage("Sebentar ya Habib, aku mikir dulu... ✍️", "⏳", "think");
-        const cmd = await callGeminiWithFallback(raw, state.apiKey);
-        if (cmd) {
-          if (cmd.action === "chat" && cmd.reply) {
-            setNpcMessage(cmd.reply, cmd.mood || "😊", cmd.expr || "normal");
-            return;
-          }
-          if (cmd.action === "payday") return addPayday();
-          if (cmd.action === "skip") return addTx("skip", "ops", 0, cmd.note || "Skip sarapan", "⚡");
-          if (cmd.amount > 0) {
-            return addTx(cmd.type || "out", cmd.wallet || "ops", cmd.amount, cmd.note || raw, cmd.type === "in" ? "💰" : "🧾");
-          }
-        }
-      }
-
-      if (handleLocalChat(lower)) {
+      if (lower.includes('cek sisa') || lower.includes('sisa uang') || lower.includes('saldo')) {
+        const totalKeluar = state.transactions.reduce((acc, t) => acc + t.amount, 0);
+        const sisa = Math.max(0, state.plafonOperasional - totalKeluar);
+        const totalSemua = state.uangMati + sisa;
+        setHanaReply(`Total semua uang kamu <b>${formatRp(totalSemua)}</b> (Operasional: <b>${formatRp(sisa)}</b> + Uang Mati: <b>${formatRp(state.uangMati)}</b>).`);
         return;
       }
 
-      if (lower.includes("gaji") || lower.includes("gajian") || lower.includes("terima 50")) {
-        addPayday();
+      const amount = parseNominal(raw);
+      if (amount <= 0) {
+        setHanaReply(`Ketik nama pengeluaran beserta nominalnya ya, misal: <i>"Makan 10rb"</i> atau <i>"Potong rambut 20k"</i>.`);
         return;
       }
 
-      if ((lower.includes("tidak") || lower.includes("nggak") || lower.includes("ngk") || lower.includes("gak") || lower.includes("skip")) && lower.includes("sarapan")) {
-        addTx("skip", "ops", 0, "Skip sarapan (Hemat Rp 7.000)", "⚡");
-        return;
-      }
+      const category = detectCategory(raw);
+      const cleanLabel = raw.replace(/(\d+(?:[.,]\d+)?)\s*(k|rb|ribu)?/gi, '').trim() || 'Pengeluaran';
+      const formattedLabel = cleanLabel.charAt(0).toUpperCase() + cleanLabel.slice(1);
 
-      let amt = parseIndonesianAmount(lower);
+      state.transactions.unshift({
+        id: Date.now(),
+        label: formattedLabel,
+        amount: amount,
+        category: category,
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+      });
 
-      if (lower.includes("potong rambut") || lower.includes("cukur")) {
-        if (!amt) amt = 20000;
-        addTx("out", "ops", amt, "Potong rambut", "💇");
-        return;
-      }
+      const totalKeluar = state.transactions.reduce((acc, t) => acc + t.amount, 0);
+      const sisa = state.plafonOperasional - totalKeluar;
 
-      if (lower.includes("lontong") || lower.includes("sarapan")) {
-        if (!amt) amt = 7000;
-        addTx("out", "ops", amt, "Sarapan lontong sayur", "🥣");
-        return;
-      }
-
-      if (lower.includes("sabun") || lower.includes("sampo") || lower.includes("odol") || lower.includes("deterjen")) {
-        if (!amt) amt = 5000;
-        addTx("out", "ops", amt, "Beli perlengkapan mandi/cuci", "🧼");
-        return;
-      }
-
-      if (amt > 0) {
-        const isIncome = lower.includes("dapat") || lower.includes("masuk") || lower.includes("nabung") || lower.includes("simpan") || lower.includes("terima");
-        const toTransisi = lower.includes("uang mati") || lower.includes("transisi") || lower.includes("tabung") || lower.includes("kunci");
-        addTx(
-          isIncome ? "in" : "out",
-          toTransisi ? "transisi" : "ops",
-          amt,
-          raw.charAt(0).toUpperCase() + raw.slice(1),
-          isIncome ? "💰" : "🧾"
-        );
+      if (category === 'Wajib/Rapi') {
+        setHanaReply(`Catat <b>${formattedLabel} (${formatRp(amount)})</b> [Wajib/Rapi]. Sisa operasional tinggal <b>${formatRp(Math.max(0, sisa))}</b>. Rem jajan dulu sampai gajian ya!`);
+      } else if (totalKeluar > 10000) {
+        setHanaReply(`Catat <b>${formattedLabel} (${formatRp(amount)})</b>. Pengeluaran sudah <b>${formatRp(totalKeluar)}</b> (lewat batas harian 10rb), rem jajan dulu ya! ⚠️`);
       } else {
-        setNpcMessage("Kalau mau catat transaksi sebutin nominalnya ya Habib (misal: 'Beli minum 5rb'), atau tanya 'Sisa uangku berapa?' 😊", "🤔", "think");
+        setHanaReply(`Siap! Tercatat <b>${formattedLabel} (${formatRp(amount)})</b>. Sisa operasional kamu sekarang <b>${formatRp(Math.max(0, sisa))}</b>.`);
+      }
+
+      saveState();
+    }
+
+    function setHanaReply(htmlText) {
+      document.getElementById('hanaBubble').innerHTML = htmlText;
+    }
+
+    function deleteTransaction(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      setHanaReply(`Transaksi dihapus dan saldo sudah dikembalikan.`);
+      saveState();
+    }
+
+    function undoLastTransaction() {
+      if (state.transactions.length === 0) return;
+      const removed = state.transactions.shift();
+      setHanaReply(`Batalin catatan terakhir: <b>${removed.label} (${formatRp(removed.amount)})</b>. Saldo dikembalikan!`);
+      saveState();
+    }
+
+    function terimaGajian() {
+      if (!confirm('Terima gajian 2 harian Rp 50.000?
+
+• +Rp 30.000 masuk ke Uang Mati
+• Operasional di-reset ke Rp 20.000
+• Riwayat siklus sebelumnya dibersihkan')) return;
+      state.uangMati += 30000;
+      state.plafonOperasional = 20000;
+      state.hariKe = 1;
+      state.transactions = [];
+      setHanaReply(`Gajian masuk! <b>+Rp 30.000</b> dikunci ke Uang Mati (Total: <b>${formatRp(state.uangMati)}</b>), operasional siap dipakai <b>Rp 20.000</b>.`);
+      saveState();
+    }
+
+    function simpanSisaKeUangMati() {
+      const totalKeluar = state.transactions.reduce((acc, t) => acc + t.amount, 0);
+      const sisa = state.plafonOperasional - totalKeluar;
+      if (sisa <= 0) {
+        alert('Sisa operasional sudah Rp 0, tidak ada sisa yang bisa dikunci.');
+        return;
+      }
+      if (!confirm(`Kunci sisa operasional sebesar ${formatRp(sisa)} ke dalam Uang Mati?`)) return;
+      state.uangMati += sisa;
+      state.plafonOperasional -= sisa;
+      setHanaReply(`Mantap! Sisa hemat <b>${formatRp(sisa)}</b> berhasil dikunci ke Uang Mati. Total tabungan sekarang <b>${formatRp(state.uangMati)}</b>!`);
+      saveState();
+    }
+
+    function gantiHariSiklus() {
+      state.hariKe = state.hariKe === 1 ? 2 : 1;
+      saveState();
+    }
+
+    function bukaModalDarurat() {
+      document.getElementById('daruratConfirmInput').value = '';
+      document.getElementById('daruratNominalInput').value = '';
+      document.getElementById('daruratModal').classList.remove('hidden');
+    }
+
+    function tutupModalDarurat() {
+      document.getElementById('daruratModal').classList.add('hidden');
+    }
+
+    function prosesTarikDarurat() {
+      const phrase = document.getElementById('daruratConfirmInput').value.trim();
+      const nominal = parseInt(document.getElementById('daruratNominalInput').value, 10);
+
+      if (phrase !== 'DARURAT INTERVIEW') {
+        alert('Kalimat konfirmasi tidak sesuai. Ketik: DARURAT INTERVIEW');
+        return;
+      }
+      if (!nominal || nominal <= 0 || nominal > state.uangMati) {
+        alert('Nominal tidak valid atau melebihi saldo Uang Mati.');
+        return;
+      }
+
+      state.uangMati -= nominal;
+      state.plafonOperasional += nominal;
+      tutupModalDarurat();
+      setHanaReply(`Mode darurat aktif: <b>${formatRp(nominal)}</b> dipindahkan dari Uang Mati ke Operasional.`);
+      saveState();
+    }
+
+    function exportData() {
+      const dataStr = JSON.stringify(state);
+      navigator.clipboard.writeText(dataStr).then(() => {
+        alert('Backup JSON berhasil disalin ke Clipboard! Simpan di Catatan Xiaomi / Notes.');
+      }).catch(() => {
+        prompt('Salin teks backup JSON di bawah ini:', dataStr);
+      });
+    }
+
+    function importData() {
+      const input = prompt('Tempel (Paste) teks backup JSON kamu di sini:');
+      if (!input) return;
+      try {
+        const parsed = JSON.parse(input);
+        if (typeof parsed.uangMati === 'number' && Array.isArray(parsed.transactions)) {
+          state = parsed;
+          setHanaReply('Data backup berhasil dipulihkan!');
+          saveState();
+        } else {
+          alert('Format data tidak valid.');
+        }
+      } catch (err) {
+        alert('Gagal membaca data JSON.');
       }
     }
 
     function render() {
-      document.getElementById("balTransisi").textContent = rp(state.transisi);
-      document.getElementById("balOps").textContent = rp(state.ops);
-      document.getElementById("aiStatusBtn").textContent = state.apiKey ? "🟢 AI Aktif" : "⚙️ AI Key";
+      const totalKeluar = state.transactions.reduce((acc, t) => acc + t.amount, 0);
+      const sisaOperasional = Math.max(0, state.plafonOperasional - totalKeluar);
+      const totalSemuaUang = state.uangMati + sisaOperasional;
 
-      const pct = Math.min(100, Math.round((state.transisi / 480000) * 100));
-      document.getElementById("targetBar").style.width = pct + "%";
+      // Update Total Semua Uang & 2 Kartu Utama
+      document.getElementById('totalSemuaUangDisplay').textContent = formatRp(totalSemuaUang);
+      document.getElementById('uangMatiDisplay').textContent = formatRp(state.uangMati);
+      document.getElementById('operasionalSisaDisplay').textContent = formatRp(sisaOperasional);
+      document.getElementById('operasionalPlafonDisplay').textContent = `Jatah awal: ${formatRp(state.plafonOperasional)}`;
 
-      const need2W = Math.max(0, Math.ceil((240000 - state.transisi) / 30000));
-      const need1M = Math.max(0, Math.ceil((480000 - state.transisi) / 30000));
-      document.getElementById("npcTargetInfo").textContent =
-        need2W > 0
-          ? `🎯 ${need2W}x gajian lagi ke 240rb • ${need1M}x ke 480rb`
-          : need1M > 0
-          ? `🎉 Target 240rb tembus! ${need1M}x gajian lagi ke 480rb`
-          : `🏆 Hebat! Target penuh Rp 480.000 sudah tercapai!`;
+      // Update Progress Bar & Target Header
+      const pct = Math.min(100, Math.round((state.uangMati / 240000) * 100));
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      const sisaKe240 = Math.max(0, 240000 - state.uangMati);
+      const sisaKe480 = Math.max(0, 480000 - state.uangMati);
+      const kali240 = Math.ceil(sisaKe240 / 30000);
+      const kali480 = Math.ceil(sisaKe480 / 30000);
+      document.getElementById('targetHeaderNote').textContent = `🎯 ${kali240}x gajian lagi ke 240rb • ${kali480}x ke 480rb`;
 
-      const todaySpent = getTodayOpsSpent();
-      const todayEl = document.getElementById("todaySpent");
-      todayEl.textContent = rp(todaySpent);
-      todayEl.style.color = todaySpent > 10000 ? "#dc2626" : todaySpent >= 7000 ? "#d97706" : "#0f766e";
-      document.getElementById("todayLimitNote").textContent =
-        todaySpent > 10000
-          ? `Lewat ${rp(todaySpent - 10000)} dari batas 10rb`
-          : `Sisa aman hari ini: ${rp(10000 - todaySpent)}`;
+      // Update Keluar & Countdown
+      document.getElementById('keluarDisplay').textContent = formatRp(totalKeluar);
+      document.getElementById('countdownDisplay').textContent = state.hariKe === 1 ? 'Besok (Hari 2)' : 'Gajian Berikutnya';
+      document.getElementById('hariKeText').textContent = `Hari ke-${state.hariKe} dari 2`;
 
-      document.getElementById("limitAlert").classList.toggle("show", todaySpent > 10000);
+      // Update Warning Box
+      const warningBox = document.getElementById('warningBox');
+      const hasWajib = state.transactions.some(t => t.category === 'Wajib/Rapi');
 
-      const sisa2Hari = Math.max(0, 20000 - state.cycleSpent);
-      document.getElementById("cycleLeft").textContent = rp(sisa2Hari);
-      document.getElementById("sisaPreview").textContent = rp(sisa2Hari);
-      document.getElementById("totalSavedNote").textContent = `Sisa tercatat: ${rp(state.totalSisaSaved)}`;
+      if (totalKeluar > 10000) {
+        warningBox.classList.remove('hidden');
+        if (hasWajib && sisaOperasional === 0) {
+          warningBox.className = 'rounded-xl p-2.5 text-[11px] leading-relaxed mb-2.5 border bg-amber-50 border-amber-200 text-amber-800';
+          warningBox.innerHTML = `ℹ️ <b>Info Hana:</b> Jatah operasional habis untuk kebutuhan <b>Wajib/Rapi</b>. Tahan jajan dulu sampai gajian berikutnya ya Habib!`;
+        } else {
+          warningBox.className = 'rounded-xl p-2.5 text-[11px] leading-relaxed mb-2.5 border bg-rose-50 border-rose-200 text-rose-700';
+          warningBox.innerHTML = `🚨 <b>Peringatan Hana:</b> Pengeluaran sudah melewati Rp 10.000! Sisa operasional tinggal <b>${formatRp(sisaOperasional)}</b>. Tahan jajan dulu ya Habib ⚠️`;
+        }
+      } else {
+        warningBox.classList.add('hidden');
+      }
 
-      const list = document.getElementById("txList");
-      document.getElementById("txCountLabel").textContent = `${state.txs.length} catatan`;
-      const visible = showAllTx ? state.txs : state.txs.slice(0, 10);
+      // Update Riwayat Accordion
+      const historyList = document.getElementById('historyList');
+      const undoBtn = document.getElementById('undoBtn');
+      const countBadge = document.getElementById('historyCountBadge');
 
-      list.innerHTML = visible.map(t => {
-        const cls = t.type === "in" ? "plus" : t.type === "out" ? "minus" : "neutral";
-        const sign = t.type === "in" ? "+" : t.type === "out" ? "-" : "";
-        const wTag = t.wallet === "transisi" ? "Uang Mati" : "Operasional";
-        return `
-          <div class="tx-item">
-            <div class="tx-info">
-              <strong>${t.icon || "📌"} ${t.note}</strong>
-              <small>${t.date} • ${t.time} • ${wTag}</small>
+      countBadge.textContent = state.transactions.length;
+
+      if (state.transactions.length === 0) {
+        undoBtn.classList.add('hidden');
+        historyList.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2">Belum ada transaksi tercatat di siklus ini.</div>`;
+      } else {
+        undoBtn.classList.remove('hidden');
+        historyList.innerHTML = state.transactions.map(t => `
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-200/70 rounded-xl px-2.5 py-2">
+            <div>
+              <div class="font-semibold text-slate-800 flex items-center gap-1.5">
+                <span>${t.label}</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded font-bold ${t.category === 'Wajib/Rapi' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'}">${t.category}</span>
+              </div>
+              <div class="text-[10px] text-slate-400">Pukul ${t.time}</div>
             </div>
-            <div class="tx-right">
-              <span class="tx-amt ${cls}">${t.amount > 0 ? sign + rp(t.amount) : "Hemat"}</span>
-              <button type="button" class="btn-del" onclick="deleteTx(${t.id})">×</button>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-rose-600">-${formatRp(t.amount)}</span>
+              <button onclick="deleteTransaction(${t.id})" class="text-slate-400 hover:text-rose-600 p-1" title="Hapus">🗑️</button>
             </div>
           </div>
-        `;
-      }).join("");
-
-      const btnAll = document.getElementById("btnShowAll");
-      if (state.txs.length > 10) {
-        btnAll.style.display = "block";
-        btnAll.textContent = showAllTx ? "Ringkas (10 Terbaru)" : `Lihat Semua Riwayat (${state.txs.length})`;
-      } else {
-        btnAll.style.display = "none";
+        `).join('');
       }
     }
 
-    (function initGreeting() {
-      const hr = new Date().getHours();
-      const salam = hr < 11 ? "Selamat pagi" : hr < 15 ? "Selamat siang" : hr < 19 ? "Selamat sore" : "Selamat malam";
-      const today = getTodayStr();
-      const hasBreakfastLog = state.txs.some(t => t.date === today && (t.note.toLowerCase().includes("sarapan") || t.note.toLowerCase().includes("lontong")));
-      if (hr < 11 && !hasBreakfastLog) {
-        setNpcMessage(`${salam} Habib! ☀️ Pagi ini mau beli lontong Rp 7.000 atau skip sarapan nih?`, "🥣", "think");
-      } else {
-        setNpcMessage(`${salam} Habib! ⚡ Uang Matimu aman terkunci. Mau cek saldo atau catat transaksi hari ini?`, "⚡", "normal");
-      }
-      render();
-    })();
+    render();
   </script>
 </body>
 </html>
