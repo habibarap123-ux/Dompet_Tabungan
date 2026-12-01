@@ -467,7 +467,7 @@
   <div class="card ai-box">
     <div class="section-title">
       <span>🪄 Cerita ke Hana (Otomatis Catat)</span>
-      <button type="button" onclick="togglePanel('apiPanel')" style="background:none;border:none;font-size:11px;color:var(--purple);font-weight:700;cursor:pointer;">⚙️ AI Key</button>
+      <button type="button" onclick="togglePanel('apiPanel')" style="background:none;border:none;font-size:11px;color:var(--purple);font-weight:700;cursor:pointer;" id="aiStatusBtn">⚙️ AI Key</button>
     </div>
     <div class="ai-input-row">
       <input type="text" id="aiInput" placeholder="Contoh: Hari ini potong rambut 20rb..." onkeydown="if(event.key==='Enter') handleAiCommand()" />
@@ -967,6 +967,31 @@
       return 0;
     }
 
+    async function callGeminiWithFallback(rawText, apiKey) {
+      const models = ["gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"];
+      const promptText = `Ubah cerita keuangan user menjadi JSON murni tanpa markdown. Aturan: gaji 2 hari=50000 (split 30000 transisi + 20000 ops), sarapan lontong=7000, sabun=5000, potong rambut default=20000 jika nominal tidak disebut. Format: {"action":"payday|tx|skip","type":"in|out","wallet":"ops|transisi","amount":number,"note":"string singkat"}. Input: "${rawText}"`;
+
+      for (const model of models) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }]
+            })
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          const jsonMatch = txt.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            return JSON.parse(jsonMatch[0]);
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
     async function handleAiCommand() {
       const inputEl = document.getElementById("aiInput");
       const raw = inputEl.value.trim();
@@ -974,38 +999,20 @@
       inputEl.value = "";
       const lower = raw.toLowerCase();
 
-      // Jika pengguna mengisi Gemini API Key, gunakan Gemini untuk memahami kalimat bebas
+      // Jika pengguna mengisi Gemini API Key, gunakan Gemini dengan fallback otomatis antar model aktif
       if (state.apiKey) {
         setNpcMessage("Sebentar ya Habib, aku catatin dulu... ✍️", "⏳");
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: `Ubah cerita keuangan user menjadi JSON murni tanpa markdown. Aturan: gaji 2 hari=50000 (split 30000 transisi + 20000 ops), sarapan lontong=7000, sabun=5000, potong rambut default=20000 jika nominal tidak disebut. Format: {"action":"payday|tx|skip","type":"in|out","wallet":"ops|transisi","amount":number,"note":"string singkat"}. Input: "${raw}"`
-                }]
-              }]
-            })
-          });
-          const data = await res.json();
-          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const jsonMatch = txt.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            const cmd = JSON.parse(jsonMatch[0]);
-            if (cmd.action === "payday") return addPayday();
-            if (cmd.action === "skip") return addTx("skip", "ops", 0, cmd.note || "Skip sarapan", "✨");
-            if (cmd.amount > 0) {
-              return addTx(cmd.type || "out", cmd.wallet || "ops", cmd.amount, cmd.note || raw, cmd.type === "in" ? "💰" : "🪄");
-            }
+        const cmd = await callGeminiWithFallback(raw, state.apiKey);
+        if (cmd) {
+          if (cmd.action === "payday") return addPayday();
+          if (cmd.action === "skip") return addTx("skip", "ops", 0, cmd.note || "Skip sarapan", "✨");
+          if (cmd.amount > 0) {
+            return addTx(cmd.type || "out", cmd.wallet || "ops", cmd.amount, cmd.note || raw, cmd.type === "in" ? "💰" : "🪄");
           }
-        } catch (e) {
-          // Lanjut ke parser lokal otomatis jika offline/gagal
         }
       }
 
-      // Parser pintar lokal (offline)
+      // Parser pintar lokal (offline / fallback)
       if (lower.includes("gaji") || lower.includes("gajian") || lower.includes("terima 50")) {
         addPayday();
         return;
@@ -1054,6 +1061,7 @@
     function render() {
       document.getElementById("balTransisi").textContent = rp(state.transisi);
       document.getElementById("balOps").textContent = rp(state.ops);
+      document.getElementById("aiStatusBtn").textContent = state.apiKey ? "🟢 AI Aktif" : "⚙️ AI Key";
 
       // Progress target 2 minggu (240rb) & 1 bulan (480rb)
       const pct = Math.min(100, Math.round((state.transisi / 480000) * 100));
