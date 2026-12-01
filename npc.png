@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="femaleBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE4E6" />
+      <stop offset="55%" stop-color="#FFFBEB" />
+      <stop offset="100%" stop-color="#D1FAE5" />
+    </linearGradient>
+  </defs>
+  <circle cx="200" cy="200" r="200" fill="url(#femaleBg)" />
+  <!-- Sparkles & Dekorasi Pastel -->
+  <path d="M74 96L79 110L93 115L79 120L74 134L69 120L55 115L69 110Z" fill="#FBBF24" />
+  <circle cx="332" cy="102" r="10" fill="#FB7185" opacity="0.65" />
+  <circle cx="315" cy="134" r="6" fill="#34D399" opacity="0.8" />
+  <!-- Rambut Panjang Bergelombang (Belakang) -->
+  <path d="M90 182C80 256 100 326 142 354C162 368 238 368 258 354C300 326 320 256 310 182C302 114 256 68 200 68C144 68 98 114 90 182Z" fill="#3B2825" />
+  <path d="M96 226C80 258 88 302 114 324" fill="none" stroke="#291A18" stroke-width="14" stroke-linecap="round" />
+  <path d="M304 226C320 258 312 302 286 324" fill="none" stroke="#291A18" stroke-width="14" stroke-linecap="round" />
+  <!-- Kemeja Putih & Rompi Pastel Mint -->
+  <path d="M104 388C110 312 146 278 200 278C254 278 290 312 296 388H104Z" fill="#FFFFFF" />
+  <path d="M122 388C128 318 154 284 176 284L200 336L224 284C246 284 272 318 278 388H122Z" fill="#6EE7B7" />
+  <path d="M162 278L200 324L238 278L220 268L200 296L180 268Z" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="4" />
+  <circle cx="200" cy="348" r="5" fill="#047857" />
+  <circle cx="200" cy="372" r="5" fill="#047857" />
+  <!-- Leher & Wajah -->
+  <rect x="182" y="240" width="36" height="42" rx="18" fill="#FDE6D2" />
+  <circle cx="200" cy="176" r="82" fill="#FDE6D2" />
+  <!-- Poni Manis & Helai Rambut Depan -->
+  <path d="M118 168C118 108 154 74 200 74C246 74 282 108 282 168C268 132 244 118 218 122C208 138 192 140 182 122C156 118 132 132 118 168Z" fill="#3B2825" />
+  <path d="M118 162C112 210 118 254 134 282C134 240 132 198 138 166Z" fill="#3B2825" />
+  <path d="M282 162C288 210 282 254 266 282C266 240 268 198 262 166Z" fill="#3B2825" />
+  <!-- Jepit Rambut Bunga Coral -->
+  <circle cx="252" cy="116" r="14" fill="#FB7185" />
+  <circle cx="252" cy="116" r="5.5" fill="#FEF08A" />
+  <!-- Mata Besar Berbinar & Bulu Mata -->
+  <ellipse cx="168" cy="178" rx="13" ry="15" fill="#2E1F1C" />
+  <ellipse cx="232" cy="178" rx="13" ry="15" fill="#2E1F1C" />
+  <circle cx="163" cy="172" r="5" fill="#FFFFFF" />
+  <circle cx="227" cy="172" r="5" fill="#FFFFFF" />
+  <circle cx="172" cy="183" r="2.5" fill="#FFFFFF" />
+  <circle cx="236" cy="183" r="2.5" fill="#FFFFFF" />
+  <path d="M152 166L159 171" stroke="#2E1F1C" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M248 166L241 171" stroke="#2E1F1C" stroke-width="4.5" stroke-linecap="round" />
+  <!-- Pipi Merona & Senyum Hangat -->
+  <ellipse cx="144" cy="200" rx="14" ry="7.5" fill="#FDA4AF" opacity="0.8" />
+  <ellipse cx="256" cy="200" rx="14" ry="7.5" fill="#FDA4AF" opacity="0.8" />
+  <path d="M183 208C192 219 208 219 217 208" fill="none" stroke="#9F1239" stroke-width="6.5" stroke-linecap="round" />
+  <!-- Koin Emas & Buku Catatan Saku -->
+  <circle cx="102" cy="312" r="28" fill="#FBBF24" stroke="#D97706" stroke-width="6" />
+  <text x="102" y="322" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#78350F">Rp</text>
+  <rect x="262" y="298" width="48" height="62" rx="10" fill="#FECDD3" stroke="#E11D48" stroke-width="5" />
+  <line x1="272" y1="298" x2="272" y2="360" stroke="#FB7185" stroke-width="5" />
+</svg>

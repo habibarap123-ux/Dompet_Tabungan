@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Asisten Keuangan Habib</title>
+
+  <!-- PWA / Add to Home Screen Support -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFFDF9" />
+  <meta name="apple-mobile-web-app-title" content="Dompet Habib" />
+  <link id="faviconLink" rel="icon" type="image/png" href="./icon.png" />
+  <link id="appleIconLink" rel="apple-touch-icon" href="./icon.png" />
+
+  <!-- Google Font: Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFDF9;
+      color: #332920;
+      overflow-x: hidden;
+    }
+    .cute-card {
+      background-color: #FFFFFF;
+      border-radius: 24px;
+      border: 2px solid #F3EAE0;
+      box-shadow: 0 6px 18px -6px rgba(180, 145, 110, 0.14);
+    }
+    .squishy-btn {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.15s ease;
+    }
+    .squishy-btn:active {
+      transform: scale(0.95);
+    }
+    @keyframes floatNpc {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .npc-float {
+      animation: floatNpc 3.2s ease-in-out infinite;
+    }
+    @keyframes popNpc {
+      0% { transform: scale(0.93); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .npc-pop {
+      animation: popNpc 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes toastPop {
+      from {
+        transform: translate(-50%, 16px) scale(0.95);
+        opacity: 0;
+      }
+      to {
+        transform: translate(-50%, 0) scale(1);
+        opacity: 1;
+      }
+    }
+    .toast-enter {
+      animation: toastPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen pb-24 selection:bg-rose-200 selection:text-rose-950">
+
+  <!-- Container Utama Mobile-First -->
+  <div class="max-w-md mx-auto min-h-screen px-4 pt-4 space-y-4">
+
+    <!-- BANNER PERINGATAN BATAS HARIAN (> Rp 10.000) -->
+    <div
+      id="dailyLimitWarningBanner"
+      role="alert"
+      class="hidden sticky top-3 z-40 rounded-[22px] bg-[#FEF2F2] border-2 border-rose-300 px-4 py-3 shadow-md"
+    >
+      <div class="flex items-start gap-2.5">
+        <span class="text-xl leading-none shrink-0 mt-0.5">🚨</span>
+        <p id="dailyLimitWarningText" class="text-xs font-extrabold text-rose-800 leading-snug">
+          Waduh, batas jajan harian Rp 10.000 sudah terlewati hari ini!
+        </p>
+      </div>
+    </div>
+
+    <!-- HEADER & KARTU KARAKTER NPC ASISTEN WANITA (TAP UNTUK INTERAKSI) -->
+    <header
+      id="npcAssistantCard"
+      onclick="cycleNpcDialogue()"
+      role="button"
+      tabindex="0"
+      aria-label="Kartu NPC Asisten Habib, ketuk untuk ganti pesan penyemangat"
+      class="cute-card squishy-btn cursor-pointer p-4 bg-gradient-to-b from-white via-[#FFFDF9] to-[#FFF5F7] border-[#F6DCE3]"
+    >
+      <!-- Baris Atas: Judul & Total Kas -->
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-rose-200/80">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-1.5 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">
+            <span id="npcStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span class="text-[11px] font-extrabold text-rose-700">👩‍💼 Asisten Habib</span>
+          </div>
+          <p id="npcStatusSubtitle" class="text-[11px] font-bold text-emerald-600 mt-1">Siap Bantu • Ketuk aku ya ✨</p>
+        </div>
+
+        <div class="bg-[#FFFBEB] border-2 border-amber-200/90 px-3 py-1.5 rounded-2xl text-right shrink-0">
+          <p class="text-[10px] font-extrabold uppercase tracking-wide text-amber-700">💰 Total Uang</p>
+          <p id="totalBalanceDisplay" class="text-sm font-black text-amber-950 mt-0.5">Rp 65.000</p>
+        </div>
+      </div>
+
+      <!-- Area Avatar NPC Wanita Cantik & Cute + Speech Bubble -->
+      <div class="flex items-start gap-3 pt-3.5">
+        <!-- Avatar Bulat NPC (Otomatis cek npc.png -> npc.jpg -> Chibi Wanita SVG bawaan) -->
+        <div id="npcAvatarWrapper" class="relative shrink-0 npc-float">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-rose-200 via-amber-100 to-emerald-100 p-1 border-2 border-rose-300 shadow-sm overflow-hidden flex items-center justify-center">
+            <img
+              id="npcAvatarImg"
+              src="./npc.png"
+              alt="Asisten Cantik Habib"
+              class="w-full h-full object-cover rounded-full"
+            />
+            <!-- Chibi Female Assistant SVG Fallback -->
+            <svg
+              id="npcFallbackSvg"
+              class="hidden w-full h-full rounded-full"
+              viewBox="0 0 120 120"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Karakter Chibi Asisten Wanita Habib"
+            >
+              <defs>
+                <linearGradient id="femaleNpcBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFE4E6" />
+                  <stop offset="100%" stop-color="#D1FAE5" />
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="60" fill="url(#femaleNpcBg)" />
+              <path d="M27 54C24 76 30 96 42 104C48 108 72 108 78 104C90 96 96 76 93 54C91 34 77 20 60 20C43 20 29 34 27 54Z" fill="#3B2825" />
+              <path d="M29 66C24 75 26 88 34 94" stroke="#2A1B18" stroke-width="4" stroke-linecap="round" />
+              <path d="M91 66C96 75 94 88 86 94" stroke="#2A1B18" stroke-width="4" stroke-linecap="round" />
+              <path d="M32 114C34 92 44 82 60 82C76 82 86 92 88 114H32Z" fill="#FFFFFF" />
+              <path d="M37 114C39 94 46 84 53 84L60 99L67 84C74 84 81 94 83 114H37Z" fill="#6EE7B7" />
+              <path d="M49 82L60 95L71 82L66 79L60 87L54 79Z" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" />
+              <circle cx="60" cy="103" r="1.6" fill="#047857" />
+              <circle cx="60" cy="110" r="1.6" fill="#047857" />
+              <rect x="55" y="71" width="10" height="12" rx="5" fill="#FDE6D2" />
+              <circle cx="60" cy="52" r="24" fill="#FDE6D2" />
+              <path d="M36 50C36 33 47 22 60 22C73 22 84 33 84 50C80 39 73 35 65 36C62 41 58 42 55 36C47 35 40 39 36 50Z" fill="#3B2825" />
+              <path d="M36 48C34 62 36 74 41 82C41 70 40 58 42 49Z" fill="#3B2825" />
+              <path d="M84 48C86 62 84 74 79 82C79 70 80 58 78 49Z" fill="#3B2825" />
+              <circle cx="75" cy="34" r="4.2" fill="#FB7185" />
+              <circle cx="75" cy="34" r="1.6" fill="#FEF08A" />
+              <ellipse cx="50.5" cy="53" rx="3.8" ry="4.3" fill="#2E1F1C" />
+              <ellipse cx="69.5" cy="53" rx="3.8" ry="4.3" fill="#2E1F1C" />
+              <circle cx="49.2" cy="51.4" r="1.4" fill="#FFFFFF" />
+              <circle cx="68.2" cy="51.4" r="1.4" fill="#FFFFFF" />
+              <circle cx="51.6" cy="54.2" r="0.7" fill="#FFFFFF" />
+              <circle cx="70.6" cy="54.2" r="0.7" fill="#FFFFFF" />
+              <path d="M46 49.5L47.8 50.8" stroke="#2E1F1C" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M74 49.5L72.2 50.8" stroke="#2E1F1C" stroke-width="1.4" stroke-linecap="round" />
+              <ellipse cx="43.5" cy="59" rx="4.2" ry="2.2" fill="#FDA4AF" opacity="0.8" />
+              <ellipse cx="76.5" cy="59" rx="4.2" ry="2.2" fill="#FDA4AF" opacity="0.8" />
+              <path d="M55 61.5C57.5 64.5 62.5 64.5 65 61.5" stroke="#9F1239" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="31" cy="92" r="8.5" fill="#FBBF24" stroke="#D97706" stroke-width="1.8" />
+              <text x="31" y="95" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="7.5" fill="#78350F">Rp</text>
+              <rect x="78" y="88" width="15" height="19" rx="3" fill="#FECDD3" stroke="#E11D48" stroke-width="1.5" />
+              <line x1="81" y1="88" x2="81" y2="107" stroke="#FB7185" stroke-width="1.5" />
+            </svg>
+          </div>
+          <span id="npcMoodBadge" class="absolute -bottom-1 -right-1 text-sm bg-white rounded-full px-1 shadow border border-rose-200">💖</span>
+        </div>
+
+        <!-- Speech Bubble Dinamis Asisten -->
+        <div class="flex-1 min-w-0 bg-white border-2 border-rose-200/80 rounded-2xl rounded-tl-sm p-3 shadow-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <h1 id="assistantGreetingTitle" class="text-xs font-black text-rose-950">
+              ☀️ Selamat Pagi, Habib!
+            </h1>
+            <span id="assistantDateShort" class="text-[10px] font-bold text-stone-400">Hari ini</span>
+          </div>
+
+          <p id="npcPrimarySpeech" class="text-xs font-bold text-stone-700 leading-relaxed">
+            Hai Habib! Aku siap bantu jaga uangmu biar target pindah kerja cepat tercapai 💖
+          </p>
+
+          <div id="npcTipsBox" class="pt-1 border-t border-rose-100 space-y-1 text-[11px] font-bold text-stone-600 leading-snug"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- DUA KARTU DOMPET (DANA TRANSISI & DOMPET OPERASIONAL) -->
+    <section aria-label="Ringkasan Dua Dompet" class="grid grid-cols-2 gap-3">
+      <!-- Kartu 1: Dana Transisi (Terkunci) -->
+      <div class="rounded-[24px] bg-[#ECFDF5] border-2 border-emerald-200 p-3.5 shadow-xs flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-black uppercase tracking-wide bg-emerald-600 text-white px-2 py-0.5 rounded-full">
+              🔒 Terkunci
+            </span>
+            <span id="transitionPercentBadge" class="text-[11px] font-black text-emerald-700">6%</span>
+          </div>
+          <p class="text-xs font-extrabold text-emerald-900 mt-2 leading-tight">Dana Transisi</p>
+          <p id="transitionBalanceDisplay" class="text-lg font-black text-[#059669] tracking-tight mt-0.5">Rp 30.000</p>
+        </div>
+
+        <!-- Progress Bar Target 2 Minggu (240rb) & 1 Bulan (480rb) -->
+        <div class="mt-3 space-y-2">
+          <div>
+            <div class="flex justify-between text-[10px] font-extrabold text-emerald-800 mb-0.5">
+              <span>🎯 2 Minggu</span>
+              <span>240rb</span>
+            </div>
+            <div class="w-full h-2 bg-emerald-200/80 rounded-full overflow-hidden">
+              <div id="progress2WeekBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 12.5%;"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[10px] font-extrabold text-emerald-800 mb-0.5">
+              <span>🏆 1 Bulan</span>
+              <span>480rb</span>
+            </div>
+            <div class="w-full h-2 bg-emerald-200/80 rounded-full overflow-hidden">
+              <div id="progress1MonthBar" class="h-full bg-[#059669] rounded-full transition-all duration-500" style="width: 6.25%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu 2: Dompet Operasional -->
+      <div id="operationalWalletCard" class="rounded-[24px] bg-[#FFFBEB] border-2 border-amber-200 p-3.5 shadow-xs flex flex-col justify-between transition-colors">
+        <div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-black uppercase tracking-wide bg-amber-500 text-white px-2 py-0.5 rounded-full">
+              👛 Harian
+            </span>
+            <span id="dailyStatusChip" class="text-[10px] font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Aman ✨</span>
+          </div>
+          <p class="text-xs font-extrabold text-amber-950 mt-2 leading-tight">Operasional</p>
+          <p id="operationalBalanceDisplay" class="text-lg font-black text-[#D97706] tracking-tight mt-0.5">Rp 35.000</p>
+        </div>
+
+        <!-- Mini Bar Batas Rp 10.000 / Hari -->
+        <div class="mt-3">
+          <div class="flex justify-between items-center text-[10px] font-extrabold mb-1">
+            <span class="text-amber-900">Jajan hari ini</span>
+            <span id="dailyRatioText" class="text-emerald-700">0 / 10rb</span>
+          </div>
+          <div class="w-full h-2.5 bg-amber-200/70 rounded-full overflow-hidden">
+            <div id="dailyProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <p id="dailySubtext" class="text-[10px] font-bold text-amber-800 mt-1.5 truncate">
+            Sisa aman: Rp 10.000
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOMBOL UTAMA: GAJI 2 HARI (+Rp 50.000) -->
+    <section aria-label="Tombol Terima Gaji 2 Hari">
+      <button
+        type="button"
+        onclick="handleGajiDuaHari()"
+        class="squishy-btn w-full rounded-[24px] bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white p-4 shadow-md shadow-emerald-200/80 border-2 border-emerald-300 text-left flex items-center justify-between gap-2.5"
+      >
+        <div class="min-w-0">
+          <p class="text-base font-black tracking-tight flex items-center gap-1.5">
+            <span>💵 Gaji 2 Hari (+Rp 50.000)</span>
+          </p>
+          <span class="inline-block mt-1.5 text-[11px] font-extrabold bg-white/20 backdrop-blur-xs text-white px-2.5 py-1 rounded-full">
+            Otomatis: 🔒 +30rb Transisi • 👛 +20rb Operasional
+          </span>
+        </div>
+        <span class="w-10 h-10 rounded-2xl bg-white text-emerald-700 font-black text-xs flex items-center justify-center shrink-0 shadow-xs">
+          +50rb
+        </span>
+      </button>
+    </section>
+
+    <!-- GRID 2x2 TOMBOL CEPAT 1-TAP -->
+    <section aria-label="Tombol Cepat 1-Tap" class="space-y-2">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-black uppercase tracking-wider text-stone-500">⚡ Tombol Cepat 1-Tap</h2>
+        <span class="text-[11px] font-bold text-stone-400">Sekali sentuh langsung catat</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onclick="quickTransaction('income', 'transition', 30000, '🔒 +Dana Transisi', 'Setoran langsung ke tabungan transisi')"
+          class="squishy-btn cute-card p-3.5 text-left bg-[#ECFDF5] border-emerald-200 hover:bg-emerald-100/70 flex flex-col justify-between min-h-[88px]"
+        >
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xl">🔒</span>
+            <span class="text-[11px] font-black text-emerald-700 bg-white px-2 py-0.5 rounded-full border border-emerald-200">+Rp 30.000</span>
+          </div>
+          <div class="mt-2">
+            <p class="text-xs font-black text-emerald-950">+Dana Transisi</p>
+            <p class="text-[10px] font-bold text-emerald-700">Kunci tabungan</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="quickTransaction('expense', 'operational', 7000, '🍜 Sarapan Lontong', 'Sarapan lontong sayur pagi')"
+          class="squishy-btn cute-card p-3.5 text-left bg-[#FFFBEB] border-amber-200 hover:bg-amber-100/70 flex flex-col justify-between min-h-[88px]"
+        >
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xl">🍜</span>
+            <span class="text-[11px] font-black text-amber-800 bg-white px-2 py-0.5 rounded-full border border-amber-200">-Rp 7.000</span>
+          </div>
+          <div class="mt-2">
+            <p class="text-xs font-black text-amber-950">Sarapan Lontong</p>
+            <p class="text-[10px] font-bold text-amber-700">Jatah sarapan pagi</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="handleSkipBreakfast()"
+          class="squishy-btn cute-card p-3.5 text-left bg-[#F0FDFA] border-teal-200 hover:bg-teal-100/70 flex flex-col justify-between min-h-[88px]"
+        >
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xl">✨</span>
+            <span class="text-[11px] font-black text-teal-700 bg-white px-2 py-0.5 rounded-full border border-teal-200">Rp 0</span>
+          </div>
+          <div class="mt-2">
+            <p class="text-xs font-black text-teal-950">Skip Sarapan</p>
+            <p class="text-[10px] font-extrabold text-teal-700">Hemat Rp 7.000 ✨</p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onclick="quickTransaction('expense', 'operational', 5000, '🧼 Beli Sabun', 'Tahan >1 minggu')"
+          class="squishy-btn cute-card p-3.5 text-left bg-[#F0F9FF] border-sky-200 hover:bg-sky-100/70 flex flex-col justify-between min-h-[88px]"
+        >
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xl">🧼</span>
+            <span class="text-[11px] font-black text-sky-700 bg-white px-2 py-0.5 rounded-full border border-sky-200">-Rp 5.000</span>
+          </div>
+          <div class="mt-2">
+            <p class="text-xs font-black text-sky-950">Beli Sabun</p>
+            <p class="text-[10px] font-bold text-sky-700">Tahan &gt;1 mgg</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- PENCATAT SISA JATAH 2 HARI (Rp 20.000) -->
+    <section aria-label="Sisa Jatah 2 Hari" class="cute-card p-4 space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-black text-stone-800">🎁 Sisa Jatah 2 Hari (Rp 20.000)</h2>
+          <p class="text-[11px] font-bold text-stone-400 mt-0.5">Kalau jatah 2 hari tidak habis, amankan di sini</p>
+        </div>
+        <span id="totalSavedRemainderBadge" class="text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
+          🌟 Total Sisa: Rp 0
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-[#FFFBF5] rounded-2xl p-2.5 border border-amber-100">
+          <p class="text-[10px] font-extrabold text-stone-400">Terpakai Siklus Ini</p>
+          <p id="cycleSpentDisplay" class="text-sm font-black text-stone-700 mt-0.5">Rp 0</p>
+        </div>
+        <div class="bg-[#FFFBEB] rounded-2xl p-2.5 border border-amber-200/80">
+          <p class="text-[10px] font-extrabold text-amber-800">Sisa Jatah (dari 20rb)</p>
+          <p id="cycleRemainderDisplay" class="text-sm font-black text-amber-700 mt-0.5">Rp 20.000</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="openRemainderPanel()"
+        class="squishy-btn w-full py-2.5 px-3 bg-amber-100/80 hover:bg-amber-200/70 text-amber-950 border border-amber-300 text-xs font-black rounded-2xl flex items-center justify-center gap-1.5"
+      >
+        <span>✨ Catat / Pindah Sisa Jatah</span>
+      </button>
+
+      <div id="remainderInlinePanel" class="hidden bg-[#FFFBF5] border-2 border-amber-200 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-black text-stone-800">💡 Mau diapakan sisa jatahnya?</p>
+          <button type="button" onclick="closeRemainderPanel()" class="text-xs font-extrabold text-stone-400 hover:text-stone-700 px-2 py-0.5">
+            Tutup ✕
+          </button>
+        </div>
+
+        <div>
+          <label for="remainderAmountInput" class="block text-[11px] font-extrabold text-stone-500 mb-1">
+            Nominal sisa jatah (Rp)
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-black text-stone-400">Rp</span>
+            <input
+              type="number"
+              id="remainderAmountInput"
+              inputmode="numeric"
+              min="500"
+              step="500"
+              class="w-full pl-9 pr-3 py-2.5 text-sm font-black bg-white border-2 border-amber-200 rounded-xl text-stone-800 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <button
+            type="button"
+            onclick="moveRemainderToTransition()"
+            class="squishy-btn w-full py-2.5 px-3 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black rounded-xl flex items-center justify-between gap-2 shadow-xs"
+          >
+            <span>🔒 Pindahkan Sisa ke Dana Transisi</span>
+            <span class="text-[10px] bg-white/25 px-2 py-0.5 rounded-full">Reset siklus</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="recordRemainderOnly()"
+            class="squishy-btn w-full py-2.5 px-3 bg-white hover:bg-amber-50 text-stone-700 border-2 border-amber-200 text-xs font-black rounded-xl flex items-center justify-between gap-2"
+          >
+            <span>📝 Catat Saja di Riwayat (Hemat)</span>
+            <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Reset siklus</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KARTU INPUT MANUAL ("✍️ Catat Nominal Lain") -->
+    <section aria-label="Catat Nominal Lain" class="cute-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xs font-black text-stone-800">✍️ Catat Nominal Lain</h2>
+          <p class="text-[11px] font-bold text-stone-400 mt-0.5">Untuk potong rambut (20k/25k) atau catatan bebas</p>
+        </div>
+        <button
+          type="button"
+          id="toggleManualBtn"
+          onclick="toggleSubPanel('manualFormBody')"
+          class="squishy-btn text-xs font-black bg-stone-100 hover:bg-stone-200 text-stone-700 px-3 py-1.5 rounded-full border border-stone-200"
+        >
+          Buka +
+        </button>
+      </div>
+
+      <form id="manualFormBody" onsubmit="handleManualSubmit(event)" class="hidden pt-2 border-t border-dashed border-stone-200 space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="btnTypeExpense"
+            onclick="setManualType('expense')"
+            class="py-2.5 px-3 rounded-xl text-xs font-black border-2 bg-rose-50 border-rose-300 text-rose-700 transition"
+          >
+            ➖ Pengeluaran
+          </button>
+          <button
+            type="button"
+            id="btnTypeIncome"
+            onclick="setManualType('income')"
+            class="py-2.5 px-3 rounded-xl text-xs font-black border-2 bg-white border-stone-200 text-stone-500 transition"
+          >
+            ➕ Pemasukan
+          </button>
+        </div>
+
+        <div>
+          <label for="walletSelect" class="block text-[11px] font-extrabold text-stone-500 mb-1">Pilih Dompet</label>
+          <select id="walletSelect" class="w-full text-xs font-black bg-[#FFFBF5] border-2 border-stone-200 rounded-xl px-3 py-2.5 text-stone-800 focus:outline-none focus:border-amber-400">
+            <option value="operational">👛 Dompet Operasional</option>
+            <option value="transition">🔒 Dana Transisi (Terkunci)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="amountInput" class="block text-[11px] font-extrabold text-stone-500 mb-1">Nominal (Rp)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-black text-stone-400">Rp</span>
+            <input
+              type="number"
+              id="amountInput"
+              inputmode="numeric"
+              min="100"
+              step="100"
+              placeholder="20000"
+              required
+              class="w-full pl-9 pr-3 py-2.5 text-sm font-black bg-[#FFFBF5] border-2 border-stone-200 rounded-xl text-stone-800 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="noteInput" class="block text-[11px] font-extrabold text-stone-500 mb-1">Catatan (Opsional)</label>
+          <input
+            type="text"
+            id="noteInput"
+            maxlength="60"
+            placeholder="Contoh: Potong rambut, beli minum..."
+            class="w-full px-3 py-2.5 text-xs font-bold bg-[#FFFBF5] border-2 border-stone-200 rounded-xl text-stone-800 focus:outline-none focus:border-amber-400"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="squishy-btn w-full py-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-2xl shadow-sm"
+        >
+          💾 Simpan Catatan
+        </button>
+      </form>
+    </section>
+
+    <!-- RIWAYAT TRANSAKSI ("🧾 Riwayat Transaksi") -->
+    <section aria-label="Riwayat Transaksi" class="space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-black uppercase tracking-wider text-stone-500 flex items-center gap-1.5">
+          <span>🧾 Riwayat Transaksi</span>
+          <span id="txCountBadge" class="text-[10px] font-black bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">0</span>
+        </h2>
+        <span id="historyScopeLabel" class="text-[11px] font-bold text-stone-400">10 terbaru</span>
+      </div>
+
+      <div id="transactionList" class="space-y-2"></div>
+
+      <button
+        type="button"
+        id="toggleHistoryExpandBtn"
+        onclick="toggleHistoryExpand()"
+        class="hidden squishy-btn w-full py-2.5 px-3 bg-white hover:bg-amber-50 border-2 border-stone-200 rounded-2xl text-xs font-black text-stone-700"
+      >
+        📂 Lihat Semua Riwayat
+      </button>
+    </section>
+
+    <!-- ALAT UTILITAS INLINE (COCOKKAN SALDO, SALIN LAPORAN, RESET) -->
+    <section aria-label="Alat Bantuan" class="pt-1 pb-6 space-y-3">
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          onclick="openCalibrationPanel()"
+          class="squishy-btn bg-white hover:bg-emerald-50 border-2 border-stone-200 text-stone-700 py-2.5 px-2 rounded-2xl text-[11px] font-black text-center leading-tight"
+        >
+          ⚖️ Cocokkan Saldo
+        </button>
+
+        <button
+          type="button"
+          onclick="copyReportToClipboard()"
+          class="squishy-btn bg-white hover:bg-amber-50 border-2 border-stone-200 text-stone-700 py-2.5 px-2 rounded-2xl text-[11px] font-black text-center leading-tight"
+        >
+          📋 Salin Laporan
+        </button>
+
+        <button
+          type="button"
+          onclick="toggleResetBox(true)"
+          class="squishy-btn bg-white hover:bg-rose-50 border-2 border-rose-200 text-rose-600 py-2.5 px-2 rounded-2xl text-[11px] font-black text-center leading-tight"
+        >
+          🔄 Reset (65rb)
+        </button>
+      </div>
+
+      <form id="calibrationPanel" onsubmit="handleCalibrationSubmit(event)" class="hidden cute-card p-4 border-emerald-200 bg-[#ECFDF5]/60 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-xs font-black text-emerald-950">⚖️ Cocokkan Saldo Fisik</h3>
+            <p class="text-[10px] font-bold text-emerald-700 mt-0.5">Samakan angka dengan uang tunai asli di kantong</p>
+          </div>
+          <button type="button" onclick="toggleSubPanel('calibrationPanel', false)" class="text-xs font-black text-stone-400 hover:text-stone-700">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="calibTransitionInput" class="block text-[11px] font-extrabold text-emerald-800 mb-1">🔒 Dana Transisi</label>
+            <div class="relative">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-black text-stone-400">Rp</span>
+              <input
+                type="number"
+                id="calibTransitionInput"
+                inputmode="numeric"
+                min="0"
+                step="100"
+                required
+                class="w-full pl-8 pr-2.5 py-2 text-sm font-black bg-white border-2 border-emerald-200 rounded-xl text-stone-800 focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="calibOperationalInput" class="block text-[11px] font-extrabold text-amber-800 mb-1">👛 Operasional</label>
+            <div class="relative">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-black text-stone-400">Rp</span>
+              <input
+                type="number"
+                id="calibOperationalInput"
+                inputmode="numeric"
+                min="0"
+                step="100"
+                required
+                class="w-full pl-8 pr-2.5 py-2 text-sm font-black bg-white border-2 border-amber-200 rounded-xl text-stone-800 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="squishy-btn w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl">
+          ✅ Simpan Penyesuaian
+        </button>
+      </form>
+
+      <div id="resetInlineBox" class="hidden rounded-[24px] bg-[#FEF2F2] border-2 border-rose-200 p-4 space-y-3">
+        <div>
+          <p class="text-xs font-black text-rose-900">🔄 Reset semua data ke modal awal Rp 65.000?</p>
+          <p class="text-[11px] font-bold text-rose-700 mt-0.5 leading-relaxed">
+            Riwayat akan dikosongkan dan saldo kembali ke <strong>Rp 30.000 Dana Transisi</strong> &amp; <strong>Rp 35.000 Operasional</strong>.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="toggleResetBox(false)"
+            class="squishy-btn py-2.5 px-3 bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-black rounded-xl"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onclick="executeReset()"
+            class="squishy-btn py-2.5 px-3 bg-rose-500 hover:bg-rose-600 text-white text-xs font-black rounded-xl"
+          >
+            Ya, Reset Sekarang
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- TOAST NOTIFIKASI IMUT -->
+  <div
+    id="toastBox"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-stone-800 text-white px-4 py-3 rounded-2xl shadow-xl border-2 border-stone-700 flex items-center gap-2.5 text-xs font-extrabold"
+  >
+    <span id="toastIcon" class="text-base shrink-0">✨</span>
+    <span id="toastMessage" class="flex-1 leading-snug">Tersimpan!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DYNAMIC WEB APP MANIFEST BLOB UNTUK ADD TO HOME SCREEN
+    // =========================================================================
+    (function setupDynamicManifest() {
+      const svgIconDataUri = "data:image/svg+xml," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">` +
+        `<rect width="512" height="512" rx="120" fill="#FFFDF9"/>` +
+        `<rect x="24" y="24" width="464" height="464" rx="102" fill="none" stroke="#FDE68A" stroke-width="14"/>` +
+        `<circle cx="345" cy="145" r="56" fill="#FBBF24" stroke="#D97706" stroke-width="10"/>` +
+        `<text x="345" y="163" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="52" fill="#78350F">Rp</text>` +
+        `<rect x="96" y="176" width="320" height="220" rx="52" fill="#10B981" stroke="#047857" stroke-width="12"/>` +
+        `<rect x="304" y="252" width="124" height="68" rx="34" fill="#FEF3C7" stroke="#D97706" stroke-width="10"/>` +
+        `<circle cx="338" cy="286" r="14" fill="#059669"/>` +
+        `</svg>`
+      );
+
+      const probeImg = new Image();
+      probeImg.onerror = function () {
+        const fav = document.getElementById('faviconLink');
+        const apple = document.getElementById('appleIconLink');
+        if (fav) fav.href = svgIconDataUri;
+        if (apple) apple.href = svgIconDataUri;
+      };
+      probeImg.src = './icon.png';
+
+      try {
+        const resolvedIconUrl = new URL('./icon.png', window.location.href).href;
+        const manifestObj = {
+          name: 'Asisten Keuangan Habib',
+          short_name: 'Dompet Habib',
+          start_url: './',
+          display: 'standalone',
+          theme_color: '#FFFDF9',
+          background_color: '#FFFDF9',
+          icons: [
+            {
+              src: resolvedIconUrl,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable'
+            },
+            {
+              src: resolvedIconUrl,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            },
+            {
+              src: svgIconDataUri,
+              sizes: 'any',
+              type: 'image/svg+xml'
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestUrl;
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    // =========================================================================
+    // 2. FALLBACK AVATAR NPC WANITA (npc.png -> npc.jpg -> Chibi Female SVG)
+    // =========================================================================
+    (function setupNpcAvatarFallback() {
+      const img = document.getElementById('npcAvatarImg');
+      const svg = document.getElementById('npcFallbackSvg');
+      let triedJpg = false;
+
+      img.onerror = function () {
+        if (!triedJpg) {
+          triedJpg = true;
+          img.src = './npc.jpg';
+        } else {
+          img.classList.add('hidden');
+          svg.classList.remove('hidden');
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 3. LOCALSTORAGE & MIGRASI OTOMATIS
+    // =========================================================================
+    const STORAGE_KEY = 'dompet_transisi_habib_v7';
+    const LEGACY_KEYS = [
+      'dompet_transisi_habib_v6',
+      'dompet_transisi_habib_v5',
+      'dompet_transisi_habib_v4',
+      'dompet_transisi_habib_v3'
+    ];
+
+    const DAILY_LIMIT = 10000;
+    const CYCLE_BUDGET = 20000;
+    const TARGET_2_MINGGU = 240000;
+    const TARGET_1_BULAN = 480000;
+
+    const DEFAULT_STATE = {
+      transisi: 30000,
+      operasional: 35000,
+      cycleSpent: 0,
+      totalSavedRemainder: 0,
+      transactions: []
+    };
+
+    let appState = loadAndMigrateState();
+    let showAllHistory = false;
+    let manualType = 'expense';
+    let dialogueCycleIndex = 0;
+    let lastNpcReaction = 'Hai Habib! Modal Rp 65.000 sudah rapi: Rp 30rb terkunci di Dana Transisi & Rp 35rb siap di Operasional 💖';
+    let toastTimer = null;
+
+    function cycleNpcDialogue() {
+      const tBal = appState.transisi;
+      const oBal = appState.operasional;
+      const todaySpent = getTodayOperationalSpent();
+      const remToday = Math.max(0, DAILY_LIMIT - todaySpent);
+      const cycleRem = Math.max(0, CYCLE_BUDGET - appState.cycleSpent);
+
+      const dialogues = [
+        `Semangat kerja hari ini ya Habib! 💪 Dana Transisi kamu sudah ${formatRupiah(tBal)} menuju target pindah kerja.`,
+        todaySpent > DAILY_LIMIT
+          ? `Eits, jajan hari ini sudah ${formatRupiah(todaySpent)} (lewat Rp 10rb). Besok kita hemat lagi ya! 🙈`
+          : `Jajan hari ini baru ${formatRupiah(todaySpent)}, sisa aman hari ini masih ${formatRupiah(remToday)} lho! 🌸`,
+        `Sisa jatah 2 hari ini tinggal ${formatRupiah(cycleRem)}. Kalau tidak habis, yuk pindahkan ke Dana Transisi! ✨`,
+        `Dompet Operasional kamu sekarang ${formatRupiah(oBal)}. Jangan lupa jaga kesehatan dan kebersihan diri ya Habib! 💖`,
+        `Setiap +Rp 30.000 yang dikunci bawa kamu makin dekat ke kerja baru yang lebih baik! Aku dukung terus 🌟`
+      ];
+
+      lastNpcReaction = dialogues[dialogueCycleIndex % dialogues.length];
+      dialogueCycleIndex += 1;
+
+      const wrapper = document.getElementById('npcAvatarWrapper');
+      if (wrapper) {
+        wrapper.classList.remove('npc-pop');
+        void wrapper.offsetWidth;
+        wrapper.classList.add('npc-pop');
+      }
+
+      renderNpcBubble();
+    }
+
+    function loadAndMigrateState() {
+      try {
+        const rawV7 = localStorage.getItem(STORAGE_KEY);
+        if (rawV7) {
+          return normalizeState(JSON.parse(rawV7));
+        }
+
+        for (const oldKey of LEGACY_KEYS) {
+          const rawOld = localStorage.getItem(oldKey);
+          if (rawOld) {
+            const old = JSON.parse(rawOld);
+            const migrated = normalizeState({
+              transisi: typeof old.transisi === 'number' ? old.transisi : old.transitionBalance,
+              operasional: typeof old.operasional === 'number' ? old.operasional : old.operationalBalance,
+              cycleSpent: typeof old.cycleSpent === 'number'
+                ? old.cycleSpent
+                : (typeof old.jatah2HariUsed === 'number' ? old.jatah2HariUsed : old.cycleUsed),
+              totalSavedRemainder: typeof old.totalSavedRemainder === 'number'
+                ? old.totalSavedRemainder
+                : (typeof old.totalSisaTercatat === 'number' ? old.totalSisaTercatat : old.totalSavedLeftover),
+              transactions: old.transactions
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+        }
+
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      } catch (err) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function normalizeState(raw) {
+      return {
+        transisi: typeof raw.transisi === 'number' ? raw.transisi : 30000,
+        operasional: typeof raw.operasional === 'number' ? raw.operasional : 35000,
+        cycleSpent: typeof raw.cycleSpent === 'number' ? raw.cycleSpent : 0,
+        totalSavedRemainder: typeof raw.totalSavedRemainder === 'number' ? raw.totalSavedRemainder : 0,
+        transactions: Array.isArray(raw.transactions) ? raw.transactions : []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Gagal menyimpan ke memori HP.', '⚠️', 'warning');
+      }
+    }
+
+    // =========================================================================
+    // 4. HELPER WAKTU, RUPIAH & HITUNGAN HARIAN
+    // =========================================================================
+    function getTodayDateString() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getFormattedTimestamp() {
+      const now = new Date();
+      const hari = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][now.getDay()];
+      const tgl = String(now.getDate()).padStart(2, '0');
+      const bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][now.getMonth()];
+      const jam = String(now.getHours()).padStart(2, '0');
+      const mnt = String(now.getMinutes()).padStart(2, '0');
+      return `${hari}, ${tgl} ${bln} • ${jam}:${mnt}`;
+    }
+
+    function getTimeGreeting() {
+      const hour = new Date().getHours();
+      if (hour >= 4 && hour < 11) return '☀️ Selamat Pagi, Habib!';
+      if (hour >= 11 && hour < 15) return '🌤️ Selamat Siang, Habib!';
+      if (hour >= 15 && hour < 18) return '🌇 Selamat Sore, Habib!';
+      return '🌙 Selamat Malam, Habib!';
+    }
+
+    function formatRupiah(amount) {
+      const isNegative = amount < 0;
+      const absVal = Math.abs(Math.round(amount));
+      const formatted = absVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return (isNegative ? '-Rp ' : 'Rp ') + formatted;
+    }
+
+    function generateId() {
+      return 'tx_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+    }
+
+    function getTodayOperationalSpent() {
+      const todayStr = getTodayDateString();
+      return appState.transactions.reduce((sum, tx) => {
+        const txDate = tx.dateStr || todayStr;
+        if (tx.type === 'expense' && tx.wallet === 'operational' && tx.countsDaily !== false && txDate === todayStr) {
+          return sum + tx.amount;
+        }
+        return sum;
+      }, 0);
+    }
+
+    function hasLoggedBreakfastToday() {
+      const todayStr = getTodayDateString();
+      return appState.transactions.some(tx => {
+        const txDate = tx.dateStr || todayStr;
+        if (txDate !== todayStr) return false;
+        const t = (tx.title || '').toLowerCase();
+        return t.includes('sarapan lontong') || t.includes('skip sarapan');
+      });
+    }
+
+    // =========================================================================
+    // 5. AKSI UTAMA & TOMBOL CEPAT
+    // =========================================================================
+    function handleGajiDuaHari() {
+      const timestamp = getFormattedTimestamp();
+      const dateStr = getTodayDateString();
+
+      appState.transisi += 30000;
+      appState.operasional += 20000;
+      appState.cycleSpent = 0;
+
+      appState.transactions.unshift(
+        {
+          id: generateId(),
+          type: 'income',
+          wallet: 'operational',
+          amount: 20000,
+          title: '👛 Gaji 2 Hari (Operasional)',
+          note: 'Jatah 2 hari terisi & siklus direset ke Rp 0',
+          timestamp,
+          dateStr,
+          countsCycle: false,
+          countsDaily: false
+        },
+        {
+          id: generateId(),
+          type: 'income',
+          wallet: 'transition',
+          amount: 30000,
+          title: '🔒 Gaji 2 Hari (Dana Transisi)',
+          note: 'Otomatis dikunci ke tabungan pindah kerja',
+          timestamp,
+          dateStr,
+          countsCycle: false,
+          countsDaily: false
+        }
+      );
+
+      lastNpcReaction = `Mantap Habib! 🎉 Gaji Rp 50rb masuk: Rp 30rb langsung aku kunci ke Dana Transisi (total ${formatRupiah(appState.transisi)}) & Rp 20rb siap buat 2 hari!`;
+      saveState();
+      renderAll();
+      showToast('Gaji Rp 50.000 masuk! +30rb Transisi & +20rb Operasional.', '💰');
+    }
+
+    function quickTransaction(type, wallet, amount, title, note) {
+      const isOpExpense = (type === 'expense' && wallet === 'operational');
+      addTransaction({
+        type,
+        wallet,
+        amount,
+        title,
+        note,
+        countsCycle: isOpExpense,
+        countsDaily: isOpExpense
+      });
+    }
+
+    function handleSkipBreakfast() {
+      appState.transactions.unshift({
+        id: generateId(),
+        type: 'info_hemat',
+        wallet: 'operational',
+        amount: 0,
+        title: '😋 Skip Sarapan (Hemat Rp 7.000)',
+        note: 'Makan nasi malam / tidak jajan (saldo aman)',
+        timestamp: getFormattedTimestamp(),
+        dateStr: getTodayDateString(),
+        countsCycle: false,
+        countsDaily: false,
+        isRecordOnly: true,
+        savedDelta: 0
+      });
+
+      lastNpcReaction = `Keren! 😋 Skip sarapan pagi ini bikin kamu hemat Rp 7.000 dan saldo operasional tetap utuh ${formatRupiah(appState.operasional)}!`;
+      saveState();
+      renderAll();
+      showToast('Skip Sarapan dicatat! Hemat Rp 7.000 ✨', '😋');
+    }
+
+    function addTransaction({ type, wallet, amount, title, note, countsCycle = false, countsDaily = false, isRecordOnly = false, savedDelta = 0 }) {
+      const numAmount = Math.round(Number(amount));
+      if (!isRecordOnly && (!numAmount || numAmount <= 0)) return;
+
+      if (!isRecordOnly) {
+        if (type === 'income') {
+          if (wallet === 'transition') appState.transisi += numAmount;
+          else appState.operasional += numAmount;
+        } else {
+          if (wallet === 'transition') appState.transisi -= numAmount;
+          else appState.operasional -= numAmount;
+        }
+      }
+
+      if (countsCycle) {
+        appState.cycleSpent += numAmount;
+      }
+
+      if (savedDelta > 0) {
+        appState.totalSavedRemainder += savedDelta;
+      }
+
+      appState.transactions.unshift({
+        id: generateId(),
+        type,
+        wallet,
+        amount: numAmount,
+        title: title.trim(),
+        note: note ? note.trim() : '',
+        timestamp: getFormattedTimestamp(),
+        dateStr: getTodayDateString(),
+        countsCycle,
+        countsDaily,
+        isRecordOnly,
+        savedDelta
+      });
+
+      const todaySpent = getTodayOperationalSpent();
+
+      if (isRecordOnly) {
+        lastNpcReaction = `Oke! 📝 ${title} (${formatRupiah(numAmount)}) sudah aku catat di riwayat dan siklus 2 hari direset.`;
+      } else if (type === 'income' && wallet === 'transition') {
+        lastNpcReaction = `Siap! 🔒 ${formatRupiah(numAmount)} sudah dikunci ke Dana Transisi. Tabungan pindah kerjamu jadi ${formatRupiah(appState.transisi)}!`;
+      } else if (type === 'income') {
+        lastNpcReaction = `Sip! ➕ Pemasukan ${formatRupiah(numAmount)} masuk ke Dompet Operasional (${formatRupiah(appState.operasional)}).`;
+      } else if (wallet === 'operational' && todaySpent > DAILY_LIMIT) {
+        const excess = todaySpent - DAILY_LIMIT;
+        lastNpcReaction = `Dicatat ya (${title} ${formatRupiah(numAmount)}). Hari ini sudah keluar ${formatRupiah(todaySpent)}, lewat batas harian +${formatRupiah(excess)} 😅`;
+      } else if (wallet === 'operational') {
+        const remToday = Math.max(0, DAILY_LIMIT - todaySpent);
+        lastNpcReaction = `Oke! ${title} (${formatRupiah(numAmount)}) sudah tercatat. Sisa batas aman hari ini masih ${formatRupiah(remToday)} 👍`;
+      } else {
+        lastNpcReaction = `Dicatat! Pengeluaran ${formatRupiah(numAmount)} dari Dana Transisi. Sisa Dana Transisi: ${formatRupiah(appState.transisi)}.`;
+      }
+
+      saveState();
+      renderAll();
+
+      if (type === 'expense' && wallet === 'operational' && countsDaily && todaySpent > DAILY_LIMIT) {
+        showToast(`Lewat batas harian! Total hari ini ${formatRupiah(todaySpent)}.`, '🚨', 'danger');
+      } else {
+        showToast(`${title} (${isRecordOnly ? '' : (type === 'income' ? '+' : '-')}${formatRupiah(numAmount)}) tercatat!`, '✨');
+      }
+    }
+
+    // =========================================================================
+    // 6. SISA JATAH 2 HARI (Rp 20.000)
+    // =========================================================================
+    function openRemainderPanel() {
+      const panel = document.getElementById('remainderInlinePanel');
+      const input = document.getElementById('remainderAmountInput');
+      const rem = Math.max(0, CYCLE_BUDGET - appState.cycleSpent);
+      input.value = rem > 0 ? rem : 5000;
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function closeRemainderPanel() {
+      document.getElementById('remainderInlinePanel').classList.add('hidden');
+    }
+
+    function moveRemainderToTransition() {
+      const val = Math.round(Number(document.getElementById('remainderAmountInput').value));
+      if (!val || val <= 0) {
+        showToast('Isi nominal sisa jatah dulu ya.', '⚠️', 'warning');
+        return;
+      }
+
+      appState.operasional -= val;
+      appState.transisi += val;
+      appState.totalSavedRemainder += val;
+      appState.cycleSpent = 0;
+
+      appState.transactions.unshift({
+        id: generateId(),
+        type: 'transfer_to_transition',
+        wallet: 'transition',
+        amount: val,
+        title: '🔒 Sisa Jatah → Dana Transisi',
+        note: 'Sisa operasional dipindah ke tabungan & siklus direset',
+        timestamp: getFormattedTimestamp(),
+        dateStr: getTodayDateString(),
+        countsCycle: false,
+        countsDaily: false,
+        savedDelta: val
+      });
+
+      lastNpcReaction = `Hebat! 🌟 Sisa jatah ${formatRupiah(val)} berhasil dipindah ke Dana Transisi (total ${formatRupiah(appState.transisi)})!`;
+      saveState();
+      renderAll();
+      closeRemainderPanel();
+      showToast(`${formatRupiah(val)} dipindahkan ke Dana Transisi!`, '🔒');
+    }
+
+    function recordRemainderOnly() {
+      const val = Math.round(Number(document.getElementById('remainderAmountInput').value));
+      if (!val || val <= 0) {
+        showToast('Isi nominal sisa jatah dulu ya.', '⚠️', 'warning');
+        return;
+      }
+
+      appState.cycleSpent = 0;
+      addTransaction({
+        type: 'record',
+        wallet: 'operational',
+        amount: val,
+        title: '📝 Sisa Jatah 2 Hari (Hemat)',
+        note: 'Dicatat di riwayat & siklus 2 hari direset',
+        countsCycle: false,
+        countsDaily: false,
+        isRecordOnly: true,
+        savedDelta: val
+      });
+
+      closeRemainderPanel();
+    }
+
+    // =========================================================================
+    // 7. INPUT MANUAL, COCOKKAN SALDO, HAPUS & RESET
+    // =========================================================================
+    function toggleSubPanel(panelId, forceShow) {
+      const panel = document.getElementById(panelId);
+      const shouldShow = typeof forceShow === 'boolean' ? forceShow : panel.classList.contains('hidden');
+      if (shouldShow) {
+        panel.classList.remove('hidden');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        panel.classList.add('hidden');
+      }
+      if (panelId === 'manualFormBody') {
+        document.getElementById('toggleManualBtn').textContent = shouldShow ? 'Tutup ✕' : 'Buka +';
+      }
+    }
+
+    function setManualType(type) {
+      manualType = type;
+      const btnExp = document.getElementById('btnTypeExpense');
+      const btnInc = document.getElementById('btnTypeIncome');
+      if (type === 'expense') {
+        btnExp.className = 'py-2.5 px-3 rounded-xl text-xs font-black border-2 bg-rose-50 border-rose-300 text-rose-700 transition';
+        btnInc.className = 'py-2.5 px-3 rounded-xl text-xs font-black border-2 bg-white border-stone-200 text-stone-500 transition';
+      } else {
+        btnInc.className = 'py-2.5 px-3 rounded-xl text-xs font-black border-2 bg-emerald-50 border-emerald-300 text-emerald-700 transition';
+        btnExp.className = 'py-2.5 px-3 rounded-xl text-xs font-black border-2 bg-white border-stone-200 text-stone-500 transition';
+      }
+    }
+
+    function handleManualSubmit(event) {
+      event.preventDefault();
+      const wallet = document.getElementById('walletSelect').value;
+      const amountInput = document.getElementById('amountInput');
+      const noteInput = document.getElementById('noteInput');
+
+      const amount = Math.round(Number(amountInput.value));
+      if (!amount || amount <= 0) {
+        showToast('Masukkan nominal yang valid ya.', '⚠️', 'warning');
+        return;
+      }
+
+      const cleanNote = noteInput.value.trim();
+      const emojiPrefix = manualType === 'income' ? '➕ ' : '💸 ';
+      const title = cleanNote ? `${emojiPrefix}${cleanNote}` : (manualType === 'income' ? '➕ Pemasukan Tambahan' : '💸 Pengeluaran Manual');
+      const isOpExpense = (manualType === 'expense' && wallet === 'operational');
+
+      addTransaction({
+        type: manualType,
+        wallet,
+        amount,
+        title,
+        note: cleanNote ? '' : (wallet === 'transition' ? 'Dana Transisi' : 'Dompet Operasional'),
+        countsCycle: isOpExpense,
+        countsDaily: isOpExpense
+      });
+
+      amountInput.value = '';
+      noteInput.value = '';
+      toggleSubPanel('manualFormBody', false);
+    }
+
+    function openCalibrationPanel() {
+      document.getElementById('calibTransitionInput').value = appState.transisi;
+      document.getElementById('calibOperationalInput').value = appState.operasional;
+      toggleSubPanel('calibrationPanel', true);
+    }
+
+    function handleCalibrationSubmit(event) {
+      event.preventDefault();
+      const actualTransisi = Math.round(Number(document.getElementById('calibTransitionInput').value));
+      const actualOperasional = Math.round(Number(document.getElementById('calibOperationalInput').value));
+
+      if (isNaN(actualTransisi) || actualTransisi < 0 || isNaN(actualOperasional) || actualOperasional < 0) {
+        showToast('Nominal saldo fisik tidak valid.', '⚠️', 'warning');
+        return;
+      }
+
+      const diffTransisi = actualTransisi - appState.transisi;
+      const diffOperasional = actualOperasional - appState.operasional;
+
+      if (diffTransisi === 0 && diffOperasional === 0) {
+        toggleSubPanel('calibrationPanel', false);
+        showToast('Saldo aplikasi sudah pas dengan uang fisik!', '✨');
+        return;
+      }
+
+      const timestamp = getFormattedTimestamp();
+      const dateStr = getTodayDateString();
+
+      if (diffTransisi !== 0) {
+        appState.transisi = actualTransisi;
+        appState.transactions.unshift({
+          id: generateId(),
+          type: diffTransisi > 0 ? 'income' : 'expense',
+          wallet: 'transition',
+          amount: Math.abs(diffTransisi),
+          title: '⚖️ Cocokkan Saldo Transisi',
+          note: `Penyesuaian fisik (${diffTransisi > 0 ? '+' : '-'}${formatRupiah(Math.abs(diffTransisi))})`,
+          timestamp,
+          dateStr,
+          countsCycle: false,
+          countsDaily: false
+        });
+      }
+
+      if (diffOperasional !== 0) {
+        appState.operasional = actualOperasional;
+        appState.transactions.unshift({
+          id: generateId(),
+          type: diffOperasional > 0 ? 'income' : 'expense',
+          wallet: 'operational',
+          amount: Math.abs(diffOperasional),
+          title: '⚖️ Cocokkan Saldo Operasional',
+          note: `Penyesuaian fisik (${diffOperasional > 0 ? '+' : '-'}${formatRupiah(Math.abs(diffOperasional))})`,
+          timestamp,
+          dateStr,
+          countsCycle: false,
+          countsDaily: false
+        });
+      }
+
+      lastNpcReaction = `Beres! ⚖️ Saldo sudah disamakan dengan uang tunaimu: Dana Transisi ${formatRupiah(appState.transisi)} & Operasional ${formatRupiah(appState.operasional)}.`;
+      saveState();
+      renderAll();
+      toggleSubPanel('calibrationPanel', false);
+      showToast('Saldo fisik berhasil dicocokkan!', '⚖️');
+    }
+
+    function deleteTransaction(txId) {
+      const idx = appState.transactions.findIndex(item => item.id === txId);
+      if (idx === -1) return;
+
+      const tx = appState.transactions[idx];
+
+      if (tx.type === 'transfer_to_transition') {
+        appState.transisi -= tx.amount;
+        appState.operasional += tx.amount;
+      } else if (!tx.isRecordOnly && tx.type !== 'info_hemat') {
+        if (tx.type === 'income') {
+          if (tx.wallet === 'transition') appState.transisi -= tx.amount;
+          else appState.operasional -= tx.amount;
+        } else if (tx.type === 'expense') {
+          if (tx.wallet === 'transition') appState.transisi += tx.amount;
+          else appState.operasional += tx.amount;
+        }
+      }
+
+      if (tx.countsCycle) {
+        appState.cycleSpent = Math.max(0, appState.cycleSpent - tx.amount);
+      }
+
+      const delta = typeof tx.savedDelta === 'number' ? tx.savedDelta : 0;
+      if (delta > 0) {
+        appState.totalSavedRemainder = Math.max(0, appState.totalSavedRemainder - delta);
+      }
+
+      appState.transactions.splice(idx, 1);
+      lastNpcReaction = `Catatan "${tx.title}" sudah aku hapus dan saldomu otomatis dikoreksi ya 👍`;
+      saveState();
+      renderAll();
+      showToast('Catatan dihapus.', '🗑️');
+    }
+
+    function toggleHistoryExpand() {
+      showAllHistory = !showAllHistory;
+      renderAll();
+    }
+
+    function toggleResetBox(show) {
+      const box = document.getElementById('resetInlineBox');
+      if (show) {
+        box.classList.remove('hidden');
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function executeReset() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      showAllHistory = false;
+      lastNpcReaction = 'Fresh start! 🔄 Modal awal Rp 65.000 siap lagi: Rp 30rb Dana Transisi & Rp 35rb Operasional ✨';
+      saveState();
+      renderAll();
+      toggleResetBox(false);
+      closeRemainderPanel();
+      showToast('Reset selesai ke modal awal Rp 65.000!', '🔄');
+    }
+
+    // =========================================================================
+    // 8. SALIN LAPORAN EMOJI KE CLIPBOARD
+    // =========================================================================
+    function copyReportToClipboard() {
+      const total = appState.transisi + appState.operasional;
+      const pct1Bulan = Math.min(100, Math.max(0, Math.round((appState.transisi / TARGET_1_BULAN) * 100)));
+      const todayStr = getTodayDateString();
+      const todaySpent = getTodayOperationalSpent();
+      const sisaSiklus = Math.max(0, CYCLE_BUDGET - appState.cycleSpent);
+
+      const todayTxList = appState.transactions
+        .filter(tx => (tx.dateStr || todayStr) === todayStr)
+        .map((tx, idx) => {
+          let sign = '-';
+          if (tx.type === 'income' || tx.type === 'transfer_to_transition') sign = '+';
+          else if (tx.isRecordOnly || tx.type === 'info_hemat' || tx.type === 'record') sign = '';
+          return `${idx + 1}. ${tx.title} (${sign}${formatRupiah(tx.amount)})`;
+        });
+
+      const lines = [
+        `👩‍💼 *ASISTEN KEUANGAN HABIB*`,
+        `🕒 ${getFormattedTimestamp()}`,
+        `--------------------------`,
+        `🔒 Dana Transisi: *${formatRupiah(appState.transisi)}* (${pct1Bulan}% dari 480rb)`,
+        `👛 Dompet Operasional: *${formatRupiah(appState.operasional)}*`,
+        `💰 Total Uang: *${formatRupiah(total)}*`,
+        `--------------------------`,
+        `📊 Jajan Hari Ini: *${formatRupiah(todaySpent)} / Rp 10.000*`,
+        `🎁 Sisa Jatah 2 Hari: *${formatRupiah(sisaSiklus)}*`,
+        `🌟 Total Sisa Hemat: *${formatRupiah(appState.totalSavedRemainder)}*`,
+        `--------------------------`,
+        `🧾 *Catatan Hari Ini (${todayStr}):*`,
+        ...(todayTxList.length > 0 ? todayTxList : ['- Belum ada transaksi hari ini'])
+      ];
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) {
+          lastNpcReaction = 'Laporan hari ini sudah aku salin ke clipboard! Tinggal tempel di WhatsApp atau Catatan HP 📋✨';
+          renderNpcBubble();
+          showToast('Laporan disalin ke clipboard!', '📋');
+        } else {
+          showToast('Gagal menyalin laporan.', '⚠️', 'warning');
+        }
+      } catch (err) {
+        showToast('Gagal menyalin laporan.', '⚠️', 'warning');
+      }
+
+      document.body.removeChild(textArea);
+    }
+
+    // =========================================================================
+    // 9. TOAST & RENDER UI
+    // =========================================================================
+    function showToast(message, icon = '✨', variant = 'default') {
+      const toastBox = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+
+      toastBox.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm px-4 py-3 rounded-2xl shadow-xl border-2 flex items-center gap-2.5 text-xs font-extrabold toast-enter';
+
+      if (variant === 'danger') {
+        toastBox.classList.add('bg-rose-600', 'text-white', 'border-rose-300');
+      } else if (variant === 'warning') {
+        toastBox.classList.add('bg-amber-500', 'text-white', 'border-amber-200');
+      } else {
+        toastBox.classList.add('bg-stone-800', 'text-amber-50', 'border-stone-700');
+      }
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBox.classList.add('hidden');
+      }, variant === 'danger' ? 4000 : 2500);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderNpcBubble() {
+      const now = new Date();
+      const hour = now.getHours();
+      const tglShort = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+
+      document.getElementById('assistantGreetingTitle').textContent = getTimeGreeting();
+      document.getElementById('assistantDateShort').textContent = tglShort;
+      document.getElementById('npcPrimarySpeech').textContent = lastNpcReaction;
+
+      const statusDot = document.getElementById('npcStatusDot');
+      const statusSub = document.getElementById('npcStatusSubtitle');
+      const moodBadge = document.getElementById('npcMoodBadge');
+      const todaySpent = getTodayOperationalSpent();
+
+      if (todaySpent > DAILY_LIMIT) {
+        statusDot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping';
+        statusSub.className = 'text-[11px] font-bold text-rose-600 mt-1';
+        statusSub.textContent = 'Mode Hemat • Batas terlewati 🚨';
+        moodBadge.textContent = '🥺';
+      } else {
+        statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
+        statusSub.className = 'text-[11px] font-bold text-emerald-600 mt-1';
+        statusSub.textContent = 'Siap Bantu • Ketuk aku ya ✨';
+        moodBadge.textContent = '💖';
+      }
+
+      const tips = [];
+
+      if (hour < 11 && !hasLoggedBreakfastToday()) {
+        tips.push(`<p>🍜 <strong>Info Pagi:</strong> Sarapan belum dicatat. Siapkan Rp 7rb lontong sayur atau tap <em>Skip Sarapan</em> ya!</p>`);
+      }
+
+      if (todaySpent > DAILY_LIMIT) {
+        tips.push(`<p class="text-rose-600">🚨 <strong>Rem Jajan:</strong> Hari ini keluar ${formatRupiah(todaySpent)} (lewat +${formatRupiah(todaySpent - DAILY_LIMIT)} dari batas 10rb).</p>`);
+      }
+
+      const tBal = appState.transisi;
+      if (tBal < TARGET_2_MINGGU) {
+        const diff2W = TARGET_2_MINGGU - tBal;
+        const paydays2W = Math.ceil(diff2W / 30000);
+        tips.push(`<p class="text-emerald-700">🎯 <strong>Target 2 Minggu:</strong> Kurang ${formatRupiah(diff2W)} lagi (${paydays2W}× gajian +30rb).</p>`);
+      } else if (tBal < TARGET_1_BULAN) {
+        const diff1M = TARGET_1_BULAN - tBal;
+        const paydays1M = Math.ceil(diff1M / 30000);
+        tips.push(`<p class="text-emerald-700">🏆 <strong>Target 1 Bulan:</strong> Target 2 mgg tembus! Kurang ${formatRupiah(diff1M)} (${paydays1M}× gajian) ke 480rb.</p>`);
+      } else {
+        tips.push(`<p class="text-emerald-700">🎉 <strong>Target Tercapai:</strong> Dana Transisi sudah ${formatRupiah(tBal)} (melewati target 1 bulan 480rb)!</p>`);
+      }
+
+      document.getElementById('npcTipsBox').innerHTML = tips.join('');
+    }
+
+    function renderAll() {
+      renderNpcBubble();
+
+      const tBal = appState.transisi;
+      const oBal = appState.operasional;
+      const total = tBal + oBal;
+
+      document.getElementById('transitionBalanceDisplay').textContent = formatRupiah(tBal);
+      document.getElementById('operationalBalanceDisplay').textContent = formatRupiah(oBal);
+      document.getElementById('totalBalanceDisplay').textContent = formatRupiah(total);
+
+      const pct2W = Math.min(100, Math.max(0, (tBal / TARGET_2_MINGGU) * 100));
+      const pct1M = Math.min(100, Math.max(0, (tBal / TARGET_1_BULAN) * 100));
+      document.getElementById('progress2WeekBar').style.width = `${pct2W.toFixed(1)}%`;
+      document.getElementById('progress1MonthBar').style.width = `${pct1M.toFixed(1)}%`;
+      document.getElementById('transitionPercentBadge').textContent = `${Math.round(pct1M)}%`;
+
+      const todaySpent = getTodayOperationalSpent();
+      const warningBanner = document.getElementById('dailyLimitWarningBanner');
+      const warningText = document.getElementById('dailyLimitWarningText');
+      const opCard = document.getElementById('operationalWalletCard');
+      const statusChip = document.getElementById('dailyStatusChip');
+      const ratioText = document.getElementById('dailyRatioText');
+      const dailyBar = document.getElementById('dailyProgressBar');
+      const dailySubtext = document.getElementById('dailySubtext');
+
+      const dailyPct = Math.min(100, Math.max(0, (todaySpent / DAILY_LIMIT) * 100));
+      dailyBar.style.width = `${dailyPct}%`;
+      ratioText.textContent = `${Math.round(todaySpent / 1000)}rb / 10rb`;
+
+      if (todaySpent > DAILY_LIMIT) {
+        const excess = todaySpent - DAILY_LIMIT;
+        warningBanner.classList.remove('hidden');
+        warningText.textContent = `Peringatan: Pengeluaran operasional hari ini ${formatRupiah(todaySpent)}, melewati batas Rp 10.000 sebesar +${formatRupiah(excess)}!`;
+
+        opCard.className = 'rounded-[24px] bg-[#FEF2F2] border-2 border-rose-300 p-3.5 shadow-xs flex flex-col justify-between transition-colors';
+        statusChip.className = 'text-[10px] font-black text-rose-700 bg-rose-200/80 px-2 py-0.5 rounded-full';
+        statusChip.textContent = `Lewat +${Math.round(excess / 1000)}rb`;
+        ratioText.className = 'text-rose-700';
+        dailyBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+        dailySubtext.className = 'text-[10px] font-extrabold text-rose-700 mt-1.5 truncate';
+        dailySubtext.textContent = `Lewat batas: +${formatRupiah(excess)}`;
+      } else if (todaySpent > 7000) {
+        warningBanner.classList.add('hidden');
+        opCard.className = 'rounded-[24px] bg-[#FFFBEB] border-2 border-amber-300 p-3.5 shadow-xs flex flex-col justify-between transition-colors';
+        statusChip.className = 'text-[10px] font-black text-amber-800 bg-amber-200 px-2 py-0.5 rounded-full';
+        statusChip.textContent = 'Hampir Batas';
+        ratioText.className = 'text-amber-700';
+        dailyBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+        dailySubtext.className = 'text-[10px] font-bold text-amber-800 mt-1.5 truncate';
+        dailySubtext.textContent = `Sisa aman: ${formatRupiah(DAILY_LIMIT - todaySpent)}`;
+      } else {
+        warningBanner.classList.add('hidden');
+        opCard.className = 'rounded-[24px] bg-[#FFFBEB] border-2 border-amber-200 p-3.5 shadow-xs flex flex-col justify-between transition-colors';
+        statusChip.className = 'text-[10px] font-black text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full';
+        statusChip.textContent = 'Aman ✨';
+        ratioText.className = 'text-emerald-700';
+        dailyBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+        dailySubtext.className = 'text-[10px] font-bold text-amber-800 mt-1.5 truncate';
+        dailySubtext.textContent = `Sisa aman: ${formatRupiah(DAILY_LIMIT - todaySpent)}`;
+      }
+
+      const cycleSpent = appState.cycleSpent;
+      const cycleRem = Math.max(0, CYCLE_BUDGET - cycleSpent);
+      document.getElementById('cycleSpentDisplay').textContent = formatRupiah(cycleSpent);
+      const remEl = document.getElementById('cycleRemainderDisplay');
+      remEl.textContent = formatRupiah(cycleRem);
+      remEl.className = cycleRem === 0
+        ? 'text-sm font-black text-rose-600 mt-0.5'
+        : 'text-sm font-black text-amber-700 mt-0.5';
+
+      document.getElementById('totalSavedRemainderBadge').textContent = `🌟 Total Sisa: ${formatRupiah(appState.totalSavedRemainder)}`;
+
+      const totalTx = appState.transactions.length;
+      document.getElementById('txCountBadge').textContent = totalTx;
+
+      const expandBtn = document.getElementById('toggleHistoryExpandBtn');
+      const scopeLabel = document.getElementById('historyScopeLabel');
+
+      if (totalTx > 10) {
+        expandBtn.classList.remove('hidden');
+        if (showAllHistory) {
+          expandBtn.textContent = '🔼 Ringkas (10 Terbaru)';
+          scopeLabel.textContent = `Semua (${totalTx})`;
+        } else {
+          expandBtn.textContent = `📂 Lihat Semua Riwayat (${totalTx})`;
+          scopeLabel.textContent = '10 terbaru';
+        }
+      } else {
+        expandBtn.classList.add('hidden');
+        scopeLabel.textContent = totalTx > 0 ? `${totalTx} catatan` : 'Kosong';
+      }
+
+      const visibleTransactions = showAllHistory ? appState.transactions : appState.transactions.slice(0, 10);
+      const listContainer = document.getElementById('transactionList');
+
+      if (visibleTransactions.length === 0) {
+        listContainer.innerHTML = `
+          <div class="cute-card p-6 text-center border-dashed border-amber-200">
+            <p class="text-2xl mb-1">🌱</p>
+            <p class="text-xs font-black text-stone-600">Belum ada catatan transaksi</p>
+            <p class="text-[11px] font-bold text-stone-400 mt-0.5">Tap tombol cepat di atas untuk mulai mencatat ya!</p>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = visibleTransactions.map(tx => {
+        let amountClass = 'text-rose-600';
+        let sign = '-';
+        let badgeHtml = '<span class="inline-flex items-center text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">👛 Operasional</span>';
+
+        if (tx.type === 'transfer_to_transition') {
+          amountClass = 'text-emerald-600';
+          sign = '+';
+          badgeHtml = '<span class="inline-flex items-center text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">🔒 Pindah Transisi</span>';
+        } else if (tx.type === 'info_hemat') {
+          amountClass = 'text-teal-600';
+          sign = '';
+          badgeHtml = '<span class="inline-flex items-center text-[10px] font-extrabold bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full">😋 Hemat</span>';
+        } else if (tx.isRecordOnly || tx.type === 'record') {
+          amountClass = 'text-sky-600';
+          sign = '';
+          badgeHtml = '<span class="inline-flex items-center text-[10px] font-extrabold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">📝 Catatan Sisa</span>';
+        } else if (tx.type === 'income') {
+          amountClass = 'text-emerald-600';
+          sign = '+';
+          badgeHtml = tx.wallet === 'transition'
+            ? '<span class="inline-flex items-center text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">🔒 Dana Transisi</span>'
+            : '<span class="inline-flex items-center text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">👛 Operasional</span>';
+        } else if (tx.wallet === 'transition') {
+          badgeHtml = '<span class="inline-flex items-center text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">🔒 Dana Transisi</span>';
+        }
+
+        return `
+          <div class="cute-card p-3.5 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-xs font-black text-stone-800 truncate">${escapeHtml(tx.title)}</p>
+                ${badgeHtml}
+              </div>
+              ${tx.note ? `<p class="text-[11px] font-bold text-stone-500 truncate mt-0.5">${escapeHtml(tx.note)}</p>` : ''}
+              <p class="text-[10px] font-bold text-stone-400 mt-1">${escapeHtml(tx.timestamp)}</p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-black ${amountClass}">${sign}${formatRupiah(tx.amount)}</span>
+              <button
+                type="button"
+                onclick="deleteTransaction('${tx.id}')"
+                title="Hapus transaksi"
+                aria-label="Hapus transaksi ${escapeHtml(tx.title)}"
+                class="squishy-btn w-7 h-7 flex items-center justify-center text-sm font-black text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
